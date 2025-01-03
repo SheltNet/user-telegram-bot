@@ -2,7 +2,10 @@
   "name": "shelt-tg-bot",
   "version": "1.0.0",
   "main": "index.ts",
-  "scripts": {},
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
   "keywords": [],
   "author": "melod1n",
   "license": "ISC",
