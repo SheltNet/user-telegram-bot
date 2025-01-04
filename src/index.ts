@@ -5,6 +5,8 @@ import {Environment} from "./environment";
 import * as fs from "node:fs";
 import axios from "axios";
 import {ApiResponse, GetUserByTgIdResponse} from "./model/responde-models";
+import QRCode from "qrcode";
+import {createCanvas} from "canvas";
 
 Environment.load();
 
@@ -68,7 +70,16 @@ bot.onText(/\/sub/, async (msg) => {
 
     const message = `Ваша подписка:\n\n\`${sub}\``;
 
-    await bot.sendMessage(chatId, message, {parse_mode: "MarkdownV2"});
+    const canvas = createCanvas(100, 100);
+    await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
+
+    await bot.sendPhoto(chatId, canvas.toBuffer(), {
+        caption: message,
+        parse_mode: "MarkdownV2"
+    }, {
+        filename: "qrcode.png",
+        contentType: "image/png"
+    });
 });
 
 bot.onText(/\/config/, async (msg) => {
@@ -81,23 +92,34 @@ bot.onText(/\/config/, async (msg) => {
         return;
     }
 
-    const config = await getConfig(msg);
-    if (!config) {
+    const configs = await getConfig(msg);
+    if (!configs) {
         await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
         return;
     }
 
-    if (config === "empty") {
+    if (configs === "empty") {
         await bot.sendMessage(chatId, "У Вас пока что нет конфигов.");
         return;
     }
 
-    const decodedConfigs = Buffer.from(config, "base64").toString("ascii").split("\n");
+    const decodedConfigs = Buffer.from(configs, "base64").toString("ascii").split("\n");
+    const encodedConfigs = decodedConfigs.map(e => Buffer.from(e).toString("base64"));
 
-    const message = decodedConfigs.length == 1 ? `Ваш конфиг:\n\n\`${decodedConfigs[0]}\``
-        : `Ваши конфиги:\n\n\`${decodedConfigs.join("\n\n")}\``;
+    for (let i = 0; i < decodedConfigs.length; i++) {
+        const decoded = decodedConfigs[i];
+        const encoded = encodedConfigs[i];
 
-    await bot.sendMessage(chatId, message, {parse_mode: "MarkdownV2"});
+        const canvas = createCanvas(100, 100);
+        await QRCode.toCanvas(canvas, encoded, {errorCorrectionLevel: "M"});
+        await bot.sendPhoto(chatId, canvas.toBuffer(), {
+            caption: `\`${decoded}\``,
+            parse_mode: "MarkdownV2"
+        }, {
+            filename: "qrcode.png",
+            contentType: "image/png"
+        });
+    }
 });
 
 bot.onText(/\/register/, async (msg) => {
