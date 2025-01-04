@@ -1,0 +1,245 @@
+import TelegramBot, {Message} from "node-telegram-bot-api";
+import "dotenv/config";
+import {State} from "./state";
+import {Environment} from "./environment";
+import * as fs from "node:fs";
+import axios from "axios";
+import {ApiResponse, GetUserByTgIdResponse} from "./model/responde-models";
+
+Environment.load();
+
+const bot = new TelegramBot(Environment.BOT_TOKEN, {polling: true});
+
+const states = new Map<number, State>();
+
+const dataFile = Environment.DATA_PATH;
+if (!fs.existsSync(dataFile)) {
+    fs.mkdirSync(dataFile);
+}
+
+const statesFile = `${dataFile}/states.json`;
+if (!fs.existsSync(statesFile)) {
+    fs.writeFileSync(statesFile, JSON.stringify({}));
+} else {
+    const statesMap = new Map(Object.entries(JSON.parse(fs.readFileSync(statesFile).toString())));
+    statesMap.forEach((value, key) => {
+        states[key] = value;
+    });
+}
+
+bot.onText(/\/start/, async (msg) => {
+    const textSplit = msg.text.split(" ");
+    const token = textSplit.length > 2 ? null : textSplit[1];
+
+    await onStart(msg, token);
+});
+
+bot.onText(/\/ae (.+)/, async (msg, match) => {
+    const chatId = msg.chat.id;
+    const resp = eval(match[1]);
+
+    await bot.sendMessage(chatId, resp);
+});
+
+bot.on("message", async (msg) => {
+    console.log(msg);
+});
+
+bot.onText(/\/sub/, async (msg) => {
+    const chatId = msg.chat.id;
+    const fromId = msg.from.id;
+
+    const currentState = getState(fromId);
+    if (currentState.valueOf() < State.Registered.valueOf()) {
+        await bot.sendMessage(chatId, "Сначала завершите регистрацию.");
+        return;
+    }
+
+    const sub = await getSub(msg);
+    if (!sub) {
+        await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
+        return;
+    }
+
+    if (sub === "empty") {
+        await bot.sendMessage(chatId, "У Вас пока что нет подписок.");
+        return;
+    }
+
+    const message = `Ваша подписка:\n\n\`${sub}\``;
+
+    await bot.sendMessage(chatId, message, {parse_mode: "MarkdownV2"});
+});
+
+bot.onText(/\/config/, async (msg) => {
+    const chatId = msg.chat.id;
+    const fromId = msg.from.id;
+
+    const currentState = getState(fromId);
+    if (currentState.valueOf() < State.Registered.valueOf()) {
+        await bot.sendMessage(chatId, "Сначала завершите регистрацию.");
+        return;
+    }
+
+    const config = await getConfig(msg);
+    if (!config) {
+        await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
+        return;
+    }
+
+    if (config === "empty") {
+        await bot.sendMessage(chatId, "У Вас пока что нет конфигов.");
+        return;
+    }
+
+    const decodedConfigs = Buffer.from(config, "base64").toString("ascii").split("\n");
+
+    const message = decodedConfigs.length == 1 ? `Ваш конфиг:\n\n\`${decodedConfigs[0]}\``
+        : `Ваши конфиги:\n\n\`${decodedConfigs.join("\n\n")}\``;
+
+    await bot.sendMessage(chatId, message, {parse_mode: "MarkdownV2"});
+});
+
+bot.onText(/\/register/, async (msg) => {
+    await onRegistration(msg);
+});
+
+bot.on("text", async (msg) => {
+    const chatId = msg.chat.id;
+    const fromId = msg.from.id;
+    const text = msg.text;
+    if (text.startsWith("/")) return;
+
+    const currentState = getState(fromId);
+    if (currentState == State.Token) {
+        const token = text.trim();
+        if (await checkToken(token)) {
+            setState(fromId, State.Registered);
+            await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
+            // TODO: short about message
+        } else {
+            await bot.sendMessage(chatId, "Неправильный токен.");
+        }
+    }
+});
+
+async function onStart(msg: Message, token: string | null = null) {
+    const chatId = msg.chat.id;
+    const fromId = msg.from.id;
+
+    const currentState = getState(fromId);
+    if (currentState.valueOf() >= State.Registered.valueOf()) {
+        await bot.sendMessage(chatId, ":/");
+        return;
+    }
+
+    await bot.sendMessage(chatId, "Здравствуйте!");
+
+    if (token) {
+        const tokenIsValid = await checkToken(token);
+        if (tokenIsValid) {
+            setState(fromId, State.Registered);
+            await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
+            // TODO: short about message
+        } else {
+            await bot.sendMessage(chatId, "Неправильный токен.");
+        }
+    } else {
+        await onRegistration(msg);
+    }
+}
+
+async function getSub(msg: Message): Promise<string | null | undefined> {
+    const fromId = msg.from.id;
+
+    try {
+        const userResponse =
+            await axios.get<ApiResponse<GetUserByTgIdResponse>>(`${Environment.BASE_URL}/users/tgid/${fromId}`,
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        const subUrl = `${Environment.BASE_URL}/sub/${userResponse.data.response.token}`;
+
+        const configResponse = (await axios.get<string>(subUrl,
+            {headers: {"X-API-KEY": Environment.API_KEY}})).data;
+
+        if (configResponse === "") {
+            return Promise.resolve("empty");
+        }
+
+        return Promise.resolve(subUrl);
+    } catch (error) {
+        console.error(error);
+        return Promise.resolve(null);
+    }
+}
+
+async function getConfig(msg: Message): Promise<string | null | undefined> {
+    const fromId = msg.from.id;
+
+    try {
+        const userResponse =
+            await axios.get<ApiResponse<GetUserByTgIdResponse>>(`${Environment.BASE_URL}/users/tgid/${fromId}`,
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        const configResponse =
+            await axios.get<string>(`${Environment.BASE_URL}/sub/${userResponse.data.response.token}`,
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        if (configResponse.data === "") {
+            return Promise.resolve("empty");
+        }
+
+        return Promise.resolve(configResponse.data);
+    } catch (error) {
+        console.error(error);
+        return Promise.resolve(null);
+    }
+}
+
+async function onRegistration(msg: Message) {
+    const chatId = msg.chat.id;
+    const fromId = msg.from.id;
+
+    const currentState = getState(fromId);
+    if (currentState.valueOf() > State.Token.valueOf()) {
+        await bot.sendMessage(chatId, "Вы уже зарегистрированы в SheltNet.");
+        return;
+    }
+
+    await bot.sendMessage(
+        chatId,
+        "Для регистрации отправьте мне свой токен доступа."
+    );
+}
+
+
+async function checkToken(token: string | null): Promise<boolean> {
+    if (!token) return Promise.resolve(false);
+
+    return new Promise((resolve) => {
+        axios.get<ApiResponse<boolean>>(`${Environment.BASE_URL}/tokens/${token}/exists`,
+            {headers: {"X-API-KEY": Environment.API_KEY}})
+            .then((response) => {
+                console.log(response);
+                resolve(response.data.response);
+            })
+            .catch((error) => {
+                console.error(error);
+                resolve(false);
+            });
+    });
+}
+
+function getState(userId: number): State | null {
+    const currentState = states[userId];
+    if (!currentState) {
+        setState(userId, State.Token);
+        return State.Token;
+    }
+    return currentState;
+}
+
+function setState(userId: number, state: State) {
+    states[userId] = state;
+    fs.writeFileSync(statesFile, JSON.stringify(states));
+}

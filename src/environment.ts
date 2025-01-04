@@ -1,0 +1,15 @@
+export class Environment {
+    static BOT_TOKEN: string;
+    static API_KEY: string;
+    static IS_DOCKER: boolean;
+    static DATA_PATH: string;
+    static BASE_URL: string;
+
+    static load() {
+        Environment.BOT_TOKEN = process.env["BOT_TOKEN"];
+        Environment.API_KEY = process.env["API_KEY"];
+        Environment.IS_DOCKER = process.env.IS_DOCKER == "true";
+        Environment.DATA_PATH = Environment.IS_DOCKER ? "/config/data" : "data";
+        Environment.BASE_URL = process.env["BASE_URL"];
+    }
+}
