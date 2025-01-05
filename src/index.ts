@@ -7,6 +7,7 @@ import axios from "axios";
 import {ApiResponse, GetUserByTgIdResponse} from "./model/responde-models";
 import QRCode from "qrcode";
 import {createCanvas} from "canvas";
+import {generateRandomString} from "./utils";
 
 Environment.load();
 
@@ -29,6 +30,10 @@ if (!fs.existsSync(statesFile)) {
     });
 }
 
+bot.on("message", async (msg) => {
+    console.log(msg);
+});
+
 bot.onText(/\/start/, async (msg) => {
     const textSplit = msg.text.split(" ");
     const token = textSplit.length > 2 ? null : textSplit[1];
@@ -37,14 +42,27 @@ bot.onText(/\/start/, async (msg) => {
 });
 
 bot.onText(/\/ae (.+)/, async (msg, match) => {
+    if (!isAdmin(msg)) return;
     const chatId = msg.chat.id;
     const resp = eval(match[1]);
 
     await bot.sendMessage(chatId, resp);
 });
 
-bot.on("message", async (msg) => {
-    console.log(msg);
+bot.onText(/\/newtoken/, async (msg) => {
+    if (!isAdmin(msg)) return;
+    const chatId = msg.chat.id;
+
+    const textSplit = msg.text.split(" ");
+    const length = (textSplit.length > 1 ? parseInt(textSplit[1], 10) : null) ?? 24;
+
+    const generatedToken = generateRandomString(length);
+    if (await addToken(generatedToken)) {
+        await bot.sendMessage(chatId, `Добавлен новый токен: \`${generatedToken}\``,
+            {parse_mode: "MarkdownV2"});
+    } else {
+        await bot.sendMessage(chatId, "Произошла ошибка.");
+    }
 });
 
 bot.onText(/\/sub/, async (msg) => {
@@ -136,6 +154,15 @@ bot.on("text", async (msg) => {
     if (currentState == State.Token) {
         const token = text.trim();
         if (await checkToken(token)) {
+            // TODO: check if user exists
+            const isUserExists = false;
+            if (!isUserExists) {
+                if (!await addUser(fromId, token)) {
+                    await bot.sendMessage(chatId, "Произошла ошибка.");
+                    return;
+                }
+            }
+
             setState(fromId, State.Registered);
             await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
             // TODO: short about message
@@ -234,8 +261,8 @@ async function onRegistration(msg: Message) {
     );
 }
 
-
-async function checkToken(token: string | null): Promise<boolean> {
+// TODO: check if token is used already
+function checkToken(token?: string): Promise<boolean> {
     if (!token) return Promise.resolve(false);
 
     return new Promise((resolve) => {
@@ -244,6 +271,42 @@ async function checkToken(token: string | null): Promise<boolean> {
             .then((response) => {
                 console.log(response);
                 resolve(response.data.response);
+            })
+            .catch((error) => {
+                console.error(error);
+                resolve(false);
+            });
+    });
+}
+
+function addToken(token: string): Promise<boolean> {
+    if (!token) return Promise.resolve(false);
+
+    return new Promise((resolve) => {
+        axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/tokens`,
+            {"token": token},
+            {headers: {"X-API-KEY": Environment.API_KEY}})
+            .then((response) => {
+                console.log(response);
+                resolve(true);
+            })
+            .catch((error) => {
+                console.error(error);
+                resolve(false);
+            });
+    });
+}
+
+function addUser(fromId: number, token: string): Promise<boolean> {
+    if (!token) return Promise.resolve(false);
+
+    return new Promise((resolve) => {
+        axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/users`,
+            {"token": token, "telegramUserId": fromId},
+            {headers: {"X-API-KEY": Environment.API_KEY}})
+            .then((response) => {
+                console.log(response);
+                resolve(true);
             })
             .catch((error) => {
                 console.error(error);
@@ -264,4 +327,8 @@ function getState(userId: number): State | null {
 function setState(userId: number, state: State) {
     states[userId] = state;
     fs.writeFileSync(statesFile, JSON.stringify(states));
+}
+
+function isAdmin(msg: Message): boolean {
+    return Environment.ADMIN_IDS.includes(msg.from.id);
 }
