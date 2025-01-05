@@ -4,6 +4,7 @@ export class Environment {
     static IS_DOCKER: boolean;
     static DATA_PATH: string;
     static BASE_URL: string;
+    static ADMIN_IDS: number[];
 
     static load() {
         Environment.BOT_TOKEN = process.env["BOT_TOKEN"];
@@ -11,5 +12,6 @@ export class Environment {
         Environment.IS_DOCKER = process.env.IS_DOCKER == "true";
         Environment.DATA_PATH = Environment.IS_DOCKER ? "/config/data" : "data";
         Environment.BASE_URL = process.env["BASE_URL"];
+        Environment.ADMIN_IDS = process.env["ADMIN_IDS"].split(",").map(e => parseInt(e.trim(), 10));
     }
 }
