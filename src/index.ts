@@ -4,7 +4,7 @@ import {State} from "./state";
 import {Environment} from "./environment";
 import * as fs from "node:fs";
 import axios from "axios";
-import {ApiResponse, GetUserByTgIdResponse} from "./model/responde-models";
+import {ApiResponse, TokenTamedInfo, UserModel} from "./model/responde-models";
 import QRCode from "qrcode";
 import {createCanvas} from "canvas";
 import {generateRandomString} from "./utils";
@@ -47,6 +47,18 @@ bot.onText(/\/ae (.+)/, async (msg, match) => {
     const resp = eval(match[1]);
 
     await bot.sendMessage(chatId, resp);
+});
+
+bot.onText(/\/users/, async (msg) => {
+    if (!isAdmin(msg)) return;
+    const chatId = msg.chat.id;
+
+    try {
+        const usersResponse = await getUsers();
+        await bot.sendMessage(chatId, JSON.stringify(usersResponse, null, 2));
+    } catch (error) {
+        await bot.sendMessage(chatId, "Произошла ошибка");
+    }
 });
 
 bot.onText(/\/newtoken/, async (msg) => {
@@ -141,6 +153,8 @@ bot.onText(/\/config/, async (msg) => {
 });
 
 bot.onText(/\/register/, async (msg) => {
+    const fromId = msg.from.id;
+    setState(fromId, State.Token);
     await onRegistration(msg);
 });
 
@@ -150,42 +164,65 @@ bot.on("text", async (msg) => {
     const text = msg.text;
     if (text.startsWith("/")) return;
 
+    const token = text.trim();
+
     const currentState = getState(fromId);
-    if (currentState == State.Token) {
-        const token = text.trim();
-        if (await checkToken(token)) {
-            // TODO: check if user exists
-            const isUserExists = false;
-            if (!isUserExists) {
-                if (!await addUser(fromId, token)) {
+    switch (currentState) {
+        case State.Unknown:
+            await onStart(msg);
+            break;
+        case State.Token:
+            if (await checkToken(fromId, token)) {
+                let user: UserModel;
+
+                try {
+                    user = await getUser(fromId);
+                } catch (e) {
                     await bot.sendMessage(chatId, "Произошла ошибка.");
                     return;
                 }
-            }
 
-            setState(fromId, State.Registered);
-            await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-            // TODO: short about message
-        } else {
-            await bot.sendMessage(chatId, "Неправильный токен.");
-        }
+                if (!user) {
+                    if (!await addUser(fromId, token)) {
+                        await bot.sendMessage(chatId, "Произошла ошибка.");
+                        return;
+                    }
+                }
+
+                // TODO check user's state
+
+                setState(fromId, State.Registered);
+                await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
+
+                // TODO: check if user have configs. If had then set state to Done and suggest to send config¬
+            } else {
+                await bot.sendMessage(chatId, "Неправильный токен.");
+            }
+            break;
+        case State.Registered:
+            // TODO: show pick servers message
+            break;
+        case State.Done:
+            // TODO: show help message
+            break;
+
     }
 });
 
-async function onStart(msg: Message, token: string | null = null) {
+async function onStart(msg: Message, token?: string) {
     const chatId = msg.chat.id;
     const fromId = msg.from.id;
 
     const currentState = getState(fromId);
     if (currentState.valueOf() >= State.Registered.valueOf()) {
-        await bot.sendMessage(chatId, ":/");
+        // TODO: show help message
         return;
     }
 
     await bot.sendMessage(chatId, "Здравствуйте!");
 
     if (token) {
-        const tokenIsValid = await checkToken(token);
+        const tokenIsValid = await checkToken(fromId, token);
         if (tokenIsValid) {
             setState(fromId, State.Registered);
             await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
@@ -194,6 +231,7 @@ async function onStart(msg: Message, token: string | null = null) {
             await bot.sendMessage(chatId, "Неправильный токен.");
         }
     } else {
+        setState(fromId, State.Token);
         await onRegistration(msg);
     }
 }
@@ -202,11 +240,9 @@ async function getSub(msg: Message): Promise<string | null | undefined> {
     const fromId = msg.from.id;
 
     try {
-        const userResponse =
-            await axios.get<ApiResponse<GetUserByTgIdResponse>>(`${Environment.BASE_URL}/users/tgid/${fromId}`,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
+        const userResponse = await getUser(fromId);
 
-        const subUrl = `${Environment.BASE_URL}/sub/${userResponse.data.response.token}`;
+        const subUrl = `${Environment.BASE_URL}/sub/${userResponse.token}`;
 
         const configResponse = (await axios.get<string>(subUrl,
             {headers: {"X-API-KEY": Environment.API_KEY}})).data;
@@ -226,12 +262,10 @@ async function getConfig(msg: Message): Promise<string | null | undefined> {
     const fromId = msg.from.id;
 
     try {
-        const userResponse =
-            await axios.get<ApiResponse<GetUserByTgIdResponse>>(`${Environment.BASE_URL}/users/tgid/${fromId}`,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
+        const userResponse = await getUser(fromId);
 
         const configResponse =
-            await axios.get<string>(`${Environment.BASE_URL}/sub/${userResponse.data.response.token}`,
+            await axios.get<string>(`${Environment.BASE_URL}/sub/${userResponse.token}`,
                 {headers: {"X-API-KEY": Environment.API_KEY}});
 
         if (configResponse.data === "") {
@@ -261,65 +295,97 @@ async function onRegistration(msg: Message) {
     );
 }
 
-// TODO: check if token is used already
-function checkToken(token?: string): Promise<boolean> {
-    if (!token) return Promise.resolve(false);
+async function checkToken(fromId: number, token: string): Promise<boolean> {
+    if (!token || !fromId) return Promise.resolve(false);
 
-    return new Promise((resolve) => {
-        axios.get<ApiResponse<boolean>>(`${Environment.BASE_URL}/tokens/${token}/exists`,
-            {headers: {"X-API-KEY": Environment.API_KEY}})
-            .then((response) => {
-                console.log(response);
-                resolve(response.data.response);
-            })
-            .catch((error) => {
-                console.error(error);
-                resolve(false);
-            });
-    });
+    try {
+        const existsResponse = await axios.get<ApiResponse<boolean>>(`${Environment.BASE_URL}/tokens/${token}/exists`,
+            {headers: {"X-API-KEY": Environment.API_KEY}});
+        console.log(existsResponse);
+
+        const isTokenExists = existsResponse.data.response;
+        if (!isTokenExists) {
+            return Promise.resolve(false);
+        }
+
+        const tamedResponse = await axios.get<ApiResponse<TokenTamedInfo>>(`${Environment.BASE_URL}/tokens/${token}/tamed`,
+            {headers: {"X-API-KEY": Environment.API_KEY}});
+        console.log(tamedResponse);
+
+        const tamedInfo = tamedResponse.data.response;
+        return Promise.resolve(!tamedInfo.isTamed || tamedInfo.telegramUserId == fromId);
+    } catch (error) {
+        console.error(error);
+        return Promise.resolve(false);
+    }
 }
 
-function addToken(token: string): Promise<boolean> {
+async function addToken(token: string): Promise<boolean> {
     if (!token) return Promise.resolve(false);
 
-    return new Promise((resolve) => {
-        axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/tokens`,
+    try {
+        const addResponse = await axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/tokens`,
             {"token": token},
-            {headers: {"X-API-KEY": Environment.API_KEY}})
-            .then((response) => {
-                console.log(response);
-                resolve(true);
-            })
-            .catch((error) => {
-                console.error(error);
-                resolve(false);
-            });
-    });
+            {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        console.log(addResponse);
+        return Promise.resolve(true);
+    } catch (error) {
+        console.error(error);
+        return Promise.resolve(false);
+    }
 }
 
-function addUser(fromId: number, token: string): Promise<boolean> {
+async function addUser(fromId: number, token: string): Promise<boolean> {
     if (!token) return Promise.resolve(false);
 
-    return new Promise((resolve) => {
-        axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/users`,
+    try {
+        const addResponse = await axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/users`,
             {"token": token, "telegramUserId": fromId},
-            {headers: {"X-API-KEY": Environment.API_KEY}})
-            .then((response) => {
-                console.log(response);
-                resolve(true);
-            })
-            .catch((error) => {
-                console.error(error);
-                resolve(false);
-            });
-    });
+            {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        console.log(addResponse);
+        return Promise.resolve(true);
+    } catch (error) {
+        console.error(error);
+        return Promise.resolve(false);
+    }
+}
+
+async function getUser(fromId: number): Promise<UserModel | null> {
+    if (!fromId) return Promise.resolve(null);
+
+    try {
+        const userResponse = await axios.get<ApiResponse<UserModel>>(`${Environment.BASE_URL}/users/tgid/${fromId}`,
+            {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        console.log(userResponse);
+        return Promise.resolve(userResponse.data.response);
+    } catch (error) {
+        console.error(error);
+        return Promise.reject(error);
+    }
+}
+
+async function getUsers(): Promise<UserModel[]> {
+    try {
+        const usersResponse = await axios.get<ApiResponse<UserModel[]>>(`${Environment.BASE_URL}/users`,
+            {headers: {"X-API-KEY": Environment.API_KEY}});
+
+        console.log(usersResponse);
+        return Promise.resolve(usersResponse.data.response);
+    } catch (error) {
+        console.error(error);
+        return Promise.reject(error);
+    }
 }
 
 function getState(userId: number): State | null {
     const currentState = states[userId];
     if (!currentState) {
-        setState(userId, State.Token);
-        return State.Token;
+        const newState = State.Unknown;
+        setState(userId, newState);
+        return newState;
     }
     return currentState;
 }

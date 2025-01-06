@@ -1,5 +1,6 @@
 export enum State {
-    Token = 1,
+    Unknown,
+    Token,
     Registered,
     // PickServers,
     // ConfirmPick,
