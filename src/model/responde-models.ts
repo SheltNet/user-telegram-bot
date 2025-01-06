@@ -4,8 +4,13 @@ export interface ApiResponse<T> {
     success: boolean;
 }
 
-export interface GetUserByTgIdResponse {
+export interface UserModel {
     id: string;
     telegramId: number;
     token: string;
+}
+
+export interface TokenTamedInfo {
+    isTamed: boolean;
+    telegramUserId: number;
 }
