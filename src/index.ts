@@ -70,7 +70,8 @@ bot.onText(/\/newtoken/, async (msg) => {
 
     const generatedToken = generateRandomString(length);
     if (await addToken(generatedToken)) {
-        await bot.sendMessage(chatId, `Добавлен новый токен: \`${generatedToken}\``,
+        await bot.sendMessage(chatId,
+            `Добавлен новый токен: \`${generatedToken}\`\n\n\`https://t.me/sheltnetbot?start=\``,
             {parse_mode: "MarkdownV2"});
     } else {
         await bot.sendMessage(chatId, "Произошла ошибка.");
@@ -224,6 +225,22 @@ async function onStart(msg: Message, token?: string) {
     if (token) {
         const tokenIsValid = await checkToken(fromId, token);
         if (tokenIsValid) {
+            let user: UserModel;
+
+            try {
+                user = await getUser(fromId);
+            } catch (e) {
+                await bot.sendMessage(chatId, "Произошла ошибка.");
+                return;
+            }
+
+            if (!user) {
+                if (!await addUser(fromId, token)) {
+                    await bot.sendMessage(chatId, "Произошла ошибка.");
+                    return;
+                }
+            }
+
             setState(fromId, State.Registered);
             await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
             // TODO: short about message
