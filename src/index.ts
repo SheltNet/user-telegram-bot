@@ -1,4 +1,4 @@
-import TelegramBot, {Message} from "node-telegram-bot-api";
+import TelegramBot, {CallbackQuery, Message} from "node-telegram-bot-api";
 import "dotenv/config";
 import {State} from "./state";
 import {Environment} from "./environment";
@@ -16,6 +16,7 @@ import {Menu} from "./command/menu";
 import {Users} from "./command/users";
 import {Chats} from "./command/chats";
 import {NewToken} from "./command/new-token";
+import {About} from "./command/about";
 
 Environment.load();
 
@@ -26,6 +27,7 @@ export const commands: ChatCommand[] = [
     new Sub(),
     new Config(),
     new Menu(),
+    new About(),
 
     new Users(),
     new Chats(),
@@ -47,7 +49,10 @@ bot.on("message", async (msg) => {
 bot.on("callback_query", async (query) => {
     console.log(query);
 
-    await bot.answerCallbackQuery(query.id, {}).catch(console.error);
+    await Promise.all([
+        bot.answerCallbackQuery(query.id, {}).catch(console.error),
+        findAndExecuteCommand(query, query.data)
+    ]);
 });
 
 bot.on("text", async (msg) => {
@@ -100,9 +105,9 @@ bot.on("text", async (msg) => {
     }
 });
 
-async function findAndExecuteCommand(msg: Message, text?: string): Promise<boolean> {
+async function findAndExecuteCommand(msg: Message | CallbackQuery, text?: string): Promise<boolean> {
     const fromId = msg.from.id;
-    const cmdText = text ?? msg.text;
+    const cmdText = text ?? (msg as Message).text;
 
     const command = searchCommand(commands, cmdText);
     if (command) {

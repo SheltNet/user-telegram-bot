@@ -1,4 +1,4 @@
-import { Message } from "node-telegram-bot-api";
+import {CallbackQuery, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
 import {getUserState} from "../utils";
 import {State} from "../state";
@@ -10,8 +10,8 @@ import {bot} from "../index";
 export class Config extends ChatCommand {
     regexp = /\/config/;
 
-    async execute(msg: Message): Promise<void> {
-        const chatId = msg.chat.id;
+    async execute(msg: Message | CallbackQuery): Promise<void> {
+        const chatId = "chat" in msg ? msg.chat.id : msg.message.chat.id;
         const fromId = msg.from.id;
 
         const currentState = await getUserState(fromId);
