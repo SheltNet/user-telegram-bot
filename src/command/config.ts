@@ -1,0 +1,55 @@
+import { Message } from "node-telegram-bot-api";
+import {ChatCommand} from "../model/chat-command";
+import {getUserState} from "../utils";
+import {State} from "../state";
+import {Api} from "../api/api";
+import {createCanvas} from "canvas";
+import QRCode from "qrcode";
+import {bot} from "../index";
+
+export class Config extends ChatCommand {
+    regexp = /\/config/;
+
+    async execute(msg: Message): Promise<void> {
+        const chatId = msg.chat.id;
+        const fromId = msg.from.id;
+
+        const currentState = await getUserState(fromId);
+        if (currentState.valueOf() < State.Registered.valueOf()) {
+            await bot.sendMessage(chatId, "Сначала завершите регистрацию.");
+            return;
+        }
+
+        let configs: string;
+
+        try {
+            configs = await Api.getConfig(msg);
+        } catch (e) {
+            await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
+            return;
+        }
+
+        if (!configs) {
+            await bot.sendMessage(chatId, "У Вас пока что нет конфигов.");
+            return;
+        }
+
+        const decodedConfigs = Buffer.from(configs, "base64").toString("ascii").split("\n");
+        const encodedConfigs = decodedConfigs.map(e => Buffer.from(e).toString("base64"));
+
+        for (let i = 0; i < decodedConfigs.length; i++) {
+            const decoded = decodedConfigs[i];
+            const encoded = encodedConfigs[i];
+
+            const canvas = createCanvas(100, 100);
+            await QRCode.toCanvas(canvas, encoded, {errorCorrectionLevel: "M"});
+            await bot.sendPhoto(chatId, canvas.toBuffer(), {
+                caption: `\`${decoded}\``,
+                parse_mode: "MarkdownV2"
+            }, {
+                filename: "qrcode.png",
+                contentType: "image/png"
+            });
+        }
+    }
+}
