@@ -1,10 +1,8 @@
 /* eslint-disable no-unused-vars */
 export enum State {
-    Unknown,
-    Token,
-    Registered,
-    // PickServers,
-    // ConfirmPick,
-
-    Done
+    Token = 10,
+    Registered = 20,
+    PickServers = 30,
+    ConfirmPick = 40,
+    Done = 50
 }
