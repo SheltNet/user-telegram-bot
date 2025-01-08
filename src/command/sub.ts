@@ -20,17 +20,27 @@ export class Sub extends ChatCommand {
             return;
         }
 
+        const waitMessage = await bot.sendMessage(chatId, "Секунду...");
+
         let sub: string;
 
         try {
             sub = await Api.getSub(fromId);
         } catch (e) {
-            await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
+            await bot.editMessageText("Что-то пошло не так. Попробуйте позже.",
+                {
+                    chat_id: chatId,
+                    message_id: waitMessage.message_id
+                });
             return;
         }
 
         if (!sub) {
-            await bot.sendMessage(chatId, "У Вас пока что нет подписок.");
+            await bot.editMessageText("У Вас пока что нет подписок.",
+                {
+                    chat_id: chatId,
+                    message_id: waitMessage.message_id
+                });
             return;
         }
 
@@ -39,6 +49,7 @@ export class Sub extends ChatCommand {
         const canvas = createCanvas(100, 100);
         await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
+        await bot.deleteMessage(chatId, waitMessage.message_id);
         await bot.sendPhoto(chatId, canvas.toBuffer(), {
             caption: message,
             parse_mode: "MarkdownV2"
