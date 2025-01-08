@@ -8,6 +8,12 @@ export interface UserModel {
     id: string;
     telegramId: number;
     token: string;
+    state: number;
+}
+
+export interface UpdateUserModel {
+    token?: string;
+    state?: number;
 }
 
 export interface TokenTamedInfo {
