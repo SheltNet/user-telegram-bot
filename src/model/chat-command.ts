@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import {Message} from "node-telegram-bot-api";
+import {CallbackQuery, Message} from "node-telegram-bot-api";
 
 abstract class ChatCommand {
 
@@ -7,7 +7,7 @@ abstract class ChatCommand {
     requirements = Requirements.Build();
 
     abstract execute(
-        msg: Message,
+        msg: Message | CallbackQuery,
         match: RegExpExecArray
     ): Promise<void>;
 }
