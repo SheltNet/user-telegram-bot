@@ -23,7 +23,7 @@ export class Config extends ChatCommand {
         let configs: string;
 
         try {
-            configs = await Api.getConfig(msg);
+            configs = await Api.getConfig(fromId);
         } catch (e) {
             await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
             return;

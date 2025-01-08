@@ -1,12 +1,9 @@
-import {Message} from "node-telegram-bot-api";
 import {Environment} from "../environment";
 import axios from "axios";
-import {ApiResponse, TokenTamedInfo, UpdateUserModel, UserModel} from "../model/responde-models";
+import {ApiResponse, UpdateUserModel, UserModel} from "../model/responde-models";
 
 export class Api {
-    static async getSub(msg: Message): Promise<string | null> {
-        const fromId = msg.from.id;
-
+    static async getSub(fromId: number): Promise<string | null> {
         try {
             const userResponse = await Api.getUser(fromId);
 
@@ -26,9 +23,7 @@ export class Api {
         }
     }
 
-    static async getConfig(msg: Message): Promise<string | null> {
-        const fromId = msg.from.id;
-
+    static async getConfig(fromId: number): Promise<string | null> {
         try {
             const userResponse = await Api.getUser(fromId);
 
