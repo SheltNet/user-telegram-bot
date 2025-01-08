@@ -23,7 +23,7 @@ export class Sub extends ChatCommand {
         let sub: string;
 
         try {
-            sub = await Api.getSub(msg);
+            sub = await Api.getSub(fromId);
         } catch (e) {
             await bot.sendMessage(chatId, "Что-то пошло не так. Попробуйте позже.");
             return;

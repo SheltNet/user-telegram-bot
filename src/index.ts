@@ -1,4 +1,4 @@
-import TelegramBot from "node-telegram-bot-api";
+import TelegramBot, {Message} from "node-telegram-bot-api";
 import "dotenv/config";
 import {State} from "./state";
 import {Environment} from "./environment";
@@ -45,13 +45,9 @@ bot.on("message", async (msg) => {
 });
 
 bot.on("callback_query", async (query) => {
-    const chatId = query.from.id;
     console.log(query);
 
-    await Promise.all([
-        bot.answerCallbackQuery(query.id, {}),
-        bot.sendMessage(chatId, query.data)
-    ]).catch(console.error);
+    await bot.answerCallbackQuery(query.id, {}).catch(console.error);
 });
 
 bot.on("text", async (msg) => {
@@ -59,20 +55,9 @@ bot.on("text", async (msg) => {
     const fromId = msg.from.id;
     const text = msg.text;
 
-    const command = searchCommand(commands, text);
-    if (command) {
-        const requirements = command.requirements;
-
-        if (requirements.isRequiresBotAdmin() && !Environment.ADMIN_IDS.includes(fromId)) {
-            console.log(`${command.regexp}: adminId is bad: ${fromId}`);
-            return;
-        }
-
-        await command.execute(msg, command.regexp.exec(text));
+    if (await findAndExecuteCommand(msg)) {
         return;
     }
-
-    if (text.startsWith("/")) return;
 
     const token = text.trim();
 
@@ -114,3 +99,23 @@ bot.on("text", async (msg) => {
 
     }
 });
+
+async function findAndExecuteCommand(msg: Message, text?: string): Promise<boolean> {
+    const fromId = msg.from.id;
+    const cmdText = text ?? msg.text;
+
+    const command = searchCommand(commands, cmdText);
+    if (command) {
+        const requirements = command.requirements;
+
+        if (requirements.isRequiresBotAdmin() && !Environment.ADMIN_IDS.includes(fromId)) {
+            console.log(`${command.regexp}: adminId is bad: ${fromId}`);
+            return;
+        }
+
+        await command.execute(msg, command.regexp.exec(cmdText));
+        return true;
+    }
+
+    return false;
+}
