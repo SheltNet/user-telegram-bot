@@ -18,8 +18,8 @@ export class Menu extends ChatCommand {
         if (state.valueOf() > State.Token.valueOf()) {
             inlineKeyboard.push(
                 [{
-                    text: "Подписка",
-                    callback_data: "/sub"
+                    text: "Ключ",
+                    callback_data: "/key"
                 }, {
                     text: "Конфиги",
                     callback_data: "/config"
