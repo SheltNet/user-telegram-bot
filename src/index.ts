@@ -10,7 +10,7 @@ import {Eval} from "./command/eval";
 import {Api} from "./api/api";
 import {Register} from "./command/register";
 import {Start} from "./command/start";
-import {Sub} from "./command/sub";
+import {Key} from "./command/key";
 import {Config} from "./command/config";
 import {Menu} from "./command/menu";
 import {Users} from "./command/users";
@@ -24,7 +24,7 @@ export const bot = new TelegramBot(Environment.BOT_TOKEN, {polling: true});
 export const commands: ChatCommand[] = [
     new Start(),
     new Register(),
-    new Sub(),
+    new Key(),
     new Config(),
     new Menu(),
     new About(),
