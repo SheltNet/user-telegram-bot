@@ -7,8 +7,8 @@ import {createCanvas} from "canvas";
 import QRCode from "qrcode";
 import {bot} from "../index";
 
-export class Sub extends ChatCommand {
-    regexp = /\/sub/;
+export class Key extends ChatCommand {
+    regexp = /\/key/;
 
     async execute(msg: Message | CallbackQuery): Promise<void> {
         const chatId = "chat" in msg ? msg.chat.id : msg.message.chat.id;
@@ -36,7 +36,7 @@ export class Sub extends ChatCommand {
         }
 
         if (!sub) {
-            await bot.editMessageText("У Вас пока что нет подписок.",
+            await bot.editMessageText("У Вас пока что нет ключа.",
                 {
                     chat_id: chatId,
                     message_id: waitMessage.message_id
@@ -44,7 +44,7 @@ export class Sub extends ChatCommand {
             return;
         }
 
-        const message = `Ваша подписка:\n\n\`${sub}\``;
+        const message = `Ваш ключ:\n\n\`${sub}\``;
 
         const canvas = createCanvas(100, 100);
         await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
