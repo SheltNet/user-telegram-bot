@@ -1,10 +1,11 @@
-import {Message} from "node-telegram-bot-api";
+import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
 import {checkToken, getUserState, setUserState} from "../utils";
 import {State} from "../state";
 import {UserModel} from "../model/responde-models";
 import {Api} from "../api/api";
-import {bot} from "../index";
+import {bot, commands} from "../index";
+import {Menu} from "./menu";
 
 export class Start extends ChatCommand {
     regexp = /\/start/;
@@ -13,10 +14,15 @@ export class Start extends ChatCommand {
         const chatId = msg.chat.id;
         const fromId = msg.from.id;
 
+        const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
+        const homeMarkup: InlineKeyboardMarkup = {
+            inline_keyboard: [[homeButton]]
+        };
+
         const currentState = await getUserState(fromId);
         if (currentState.valueOf() >= State.Registered.valueOf()) {
-            // TODO: show help message
-            await bot.sendMessage(chatId, "Заглушка для иформационного сообщения.");
+            await bot.sendMessage(chatId, "Здравствуйте!");
+            await commands.find(e => e instanceof Menu).execute(msg);
             return;
         }
 
@@ -33,28 +39,28 @@ export class Start extends ChatCommand {
                 try {
                     user = await Api.getUser(fromId);
                 } catch (e) {
-                    await bot.sendMessage(chatId, "Произошла ошибка.");
+                    await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
                     return;
                 }
 
                 if (!user) {
                     if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage(chatId, "Произошла ошибка.");
+                        await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
                         return;
                     }
                 }
 
                 await setUserState(fromId, State.Registered);
                 await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-
-                // TODO: short about message
+                await commands.find(e => e instanceof Menu).execute(msg);
             } else {
-                await bot.sendMessage(chatId, "Неправильный токен.");
+                await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
             }
         } else {
             await bot.sendMessage(
                 chatId,
-                "Для регистрации отправьте мне свой токен доступа."
+                "Для регистрации отправьте мне свой токен доступа.",
+                {reply_markup: homeMarkup}
             );
         }
     }
