@@ -8,7 +8,7 @@ abstract class ChatCommand {
 
     abstract execute(
         msg: Message | CallbackQuery,
-        match: RegExpExecArray
+        match?: RegExpExecArray
     ): Promise<void>;
 }
 

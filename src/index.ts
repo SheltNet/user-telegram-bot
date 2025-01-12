@@ -1,4 +1,4 @@
-import TelegramBot, {CallbackQuery, Message} from "node-telegram-bot-api";
+import TelegramBot, {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import "dotenv/config";
 import {State} from "./state";
 import {Environment} from "./environment";
@@ -64,6 +64,11 @@ bot.on("text", async (msg) => {
         return;
     }
 
+    const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
+    const homeMarkup: InlineKeyboardMarkup = {
+        inline_keyboard: [[homeButton]]
+    };
+
     const token = text.trim();
 
     const currentState = await getUserState(fromId);
@@ -75,31 +80,30 @@ bot.on("text", async (msg) => {
                 try {
                     user = await Api.getUser(fromId);
                 } catch (e) {
-                    await bot.sendMessage(chatId, "Произошла ошибка.");
+                    await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
                     return;
                 }
 
                 if (!user) {
                     if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage(chatId, "Произошла ошибка.");
+                        await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
                         return;
                     }
                 }
 
                 await setUserState(fromId, State.Registered);
                 await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-
-                // TODO: check if user have configs. If had then set state to Done and suggest to send config¬
+                await commands.find(e => e instanceof Menu).execute(msg);
             } else {
-                await bot.sendMessage(chatId, "Неправильный токен.");
+                await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
             }
             break;
         case State.Registered:
             // TODO: show pick servers message
+            await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
             break;
         case State.Done:
-            // TODO: show help message
-            await bot.sendMessage(chatId, "Заглушка для информационного сообщения.");
+            await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
             break;
 
     }

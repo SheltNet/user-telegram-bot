@@ -1,4 +1,4 @@
-import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
+import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
 import {getUserState} from "../utils";
 import {State} from "../state";
@@ -7,8 +7,8 @@ import {bot} from "../index";
 export class Menu extends ChatCommand {
     regexp = /\/menu/;
 
-    async execute(msg: Message): Promise<void> {
-        const chatId = msg.chat.id;
+    async execute(msg: Message | CallbackQuery): Promise<void> {
+        const chatId = msg.from.id;
         const fromId = msg.from.id;
 
         const state = await getUserState(fromId);
@@ -17,17 +17,16 @@ export class Menu extends ChatCommand {
 
         if (state.valueOf() > State.Token.valueOf()) {
             inlineKeyboard.push(
-                [{
-                    text: "Ключ",
-                    callback_data: "/key"
-                }, {
-                    text: "Конфиги",
-                    callback_data: "/config"
-                }]
+                [
+                    {
+                        text: "🔑 Ключ",
+                        callback_data: "/key"
+                    }
+                ]
             );
         }
 
-        inlineKeyboard.push([{text: "О нас", callback_data: "/about"}]);
+        // inlineKeyboard.push([{text: "О нас", callback_data: "/about"}]);
 
         if (state.valueOf() == State.Token.valueOf()) {
             inlineKeyboard.push(
@@ -39,8 +38,25 @@ export class Menu extends ChatCommand {
             inline_keyboard: inlineKeyboard
         };
 
-        await bot.sendMessage(chatId, "Главное меню",
-            {reply_markup: replyMarkup}
-        );
+        if ("message" in msg) {
+            if ("text" in msg.message) {
+                await bot.editMessageText("Главное меню",
+                    {
+                        reply_markup: replyMarkup,
+                        chat_id: chatId,
+                        message_id: msg.message.message_id
+                    }
+                );
+            } else {
+                await bot.deleteMessage(chatId, msg.message.message_id);
+                await bot.sendMessage(chatId, "Главное меню",
+                    {reply_markup: replyMarkup}
+                );
+            }
+        } else {
+            await bot.sendMessage(chatId, "Главное меню",
+                {reply_markup: replyMarkup}
+            );
+        }
     }
 }
