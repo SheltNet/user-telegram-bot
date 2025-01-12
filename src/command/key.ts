@@ -45,7 +45,7 @@ export class Key extends ChatCommand {
             await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
 
         const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
-        const retryButton: InlineKeyboardButton = {text: "🔁 Ещё раз", callback_data: "/key"};
+        const retryButton: InlineKeyboardButton = {text: "🔁 Обновить", callback_data: "/key"};
 
         const homeMarkup: InlineKeyboardMarkup = {
             inline_keyboard: [[homeButton]]

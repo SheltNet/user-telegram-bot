@@ -17,6 +17,7 @@ import {Users} from "./command/users";
 import {Chats} from "./command/chats";
 import {NewToken} from "./command/new-token";
 import {About} from "./command/about";
+import {PickServers, servers} from "./command/pick-servers";
 
 Environment.load();
 
@@ -28,6 +29,7 @@ export const commands: ChatCommand[] = [
     new Config(),
     new Menu(),
     new About(),
+    new PickServers(),
 
     new Users(),
     new Chats(),
@@ -49,10 +51,43 @@ bot.on("message", async (msg) => {
 bot.on("callback_query", async (query) => {
     console.log(query);
 
-    await Promise.all([
-        bot.answerCallbackQuery(query.id, {}).catch(console.error),
-        findAndExecuteCommand(query, query.data)
-    ]);
+    const promises = [
+        bot.answerCallbackQuery(query.id, {}).catch(console.error)
+    ];
+
+    if (query.data === "/pickservers") {
+        promises.push(commands.find(e => e instanceof PickServers).execute(query));
+    } else if (query.data === "/refreshservers") {
+        const newServers = servers.map(e =>
+            (
+                {
+                    ...e,
+                    picked: false
+                }
+            )
+        );
+        servers.splice(0, servers.length);
+        servers.push(...newServers);
+        promises.push(commands.find(e => e instanceof PickServers).execute(query));
+    } else if (query.data.startsWith("/toggle_server_")) {
+        const server = query.data.split("/toggle_server_")[1];
+        const newServers = servers.map(e =>
+            (
+                {
+                    ...e,
+                    picked: e.name === server ? !e.picked : e.picked
+                }
+            )
+        );
+        servers.splice(0, servers.length);
+        servers.push(...newServers);
+
+        promises.push(commands.find(e => e instanceof PickServers).execute(query));
+    } else {
+        promises.push(findAndExecuteCommand(query, query.data));
+    }
+
+    await Promise.all(promises);
 });
 
 bot.on("text", async (msg) => {

@@ -3,7 +3,7 @@ import {CallbackQuery, Message} from "node-telegram-bot-api";
 
 abstract class ChatCommand {
 
-    abstract regexp: RegExp;
+    abstract regexp?: RegExp;
     requirements = Requirements.Build();
 
     abstract execute(
