@@ -70,6 +70,7 @@ export async function checkToken(fromId: number, token: string): Promise<boolean
 export function searchCommand(commands: ChatCommand[], text: string): ChatCommand | null {
     for (let i = 0; i < commands.length; i++) {
         const command = commands[i];
+        if (!command.regexp) continue;
         if (command.regexp.test(text)) {
             return command;
         }

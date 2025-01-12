@@ -15,12 +15,23 @@ export class Menu extends ChatCommand {
 
         const inlineKeyboard: InlineKeyboardButton[][] = [];
 
-        if (state.valueOf() > State.Token.valueOf()) {
+        if (state.valueOf() == State.Registered.valueOf()) {
             inlineKeyboard.push(
                 [
                     {
                         text: "🔑 Ключ",
                         callback_data: "/key"
+                    }
+                ]
+            );
+        }
+
+        if (state.valueOf() == State.PickServers.valueOf()) {
+            inlineKeyboard.push(
+                [
+                    {
+                        text: "♻️ Выбрать серверы",
+                        callback_data: "/pickservers"
                     }
                 ]
             );
