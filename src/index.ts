@@ -83,6 +83,9 @@ bot.on("callback_query", async (query) => {
         servers.push(...newServers);
 
         promises.push(commands.find(e => e instanceof PickServers).execute(query));
+    } else if (query.data === "/newsimpletoken") {
+        const command = commands.find(e => e instanceof NewToken);
+        promises.push(command.execute(query, /\/newtoken (.+)/.exec("/newtoken 1")));
     } else {
         promises.push(findAndExecuteCommand(query, query.data));
     }
@@ -105,6 +108,7 @@ bot.on("text", async (msg) => {
     };
 
     const token = text.trim();
+    const isSimple = token.includes("4");
 
     const currentState = await getUserState(fromId);
     switch (currentState) {
@@ -128,13 +132,20 @@ bot.on("text", async (msg) => {
 
                 await setUserState(fromId, State.Registered);
                 await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-                await commands.find(e => e instanceof Menu).execute(msg);
+
+                if (isSimple) {
+                    const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
+                    const subId = await Api.createSubscription(token, sub);
+                    await setUserState(fromId, State.Done);
+                    await commands.find(e => e instanceof Key).execute(msg);
+                } else {
+                    await commands.find(e => e instanceof Menu).execute(msg);
+                }
             } else {
                 await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
             }
             break;
         case State.Registered:
-            // TODO: show pick servers message
             await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
             break;
         case State.Done:

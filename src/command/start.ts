@@ -6,6 +6,8 @@ import {UserModel} from "../model/responde-models";
 import {Api} from "../api/api";
 import {bot, commands} from "../index";
 import {Menu} from "./menu";
+import {Environment} from "../environment";
+import {Key} from "./key";
 
 export class Start extends ChatCommand {
     regexp = /\/start/;
@@ -29,7 +31,8 @@ export class Start extends ChatCommand {
         await bot.sendMessage(chatId, "Здравствуйте!");
 
         const textSplit = msg.text.split(" ");
-        const token = textSplit.length > 2 ? null : textSplit[1];
+        const token = textSplit.length == 1 ? null : textSplit[1];
+        const isSimple = token ? token.includes("4") : false;
 
         if (token) {
             const tokenIsValid = await checkToken(fromId, token);
@@ -52,7 +55,15 @@ export class Start extends ChatCommand {
 
                 await setUserState(fromId, State.Registered);
                 await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-                await commands.find(e => e instanceof Menu).execute(msg);
+
+                if (isSimple) {
+                    const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
+                    const subId = await Api.createSubscription(token, sub);
+                    await setUserState(fromId, State.Done);
+                    await commands.find(e => e instanceof Key).execute(msg);
+                } else {
+                    await commands.find(e => e instanceof Menu).execute(msg);
+                }
             } else {
                 await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
             }
