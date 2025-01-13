@@ -9,7 +9,7 @@ export class Chats extends ChatCommand {
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
     async execute(msg: Message): Promise<void> {
-        const chatId = msg.chat.id;
+        const chatId = msg.from.id;
 
         try {
             const usersResponse = await Api.getUsers();
@@ -21,7 +21,16 @@ export class Chats extends ChatCommand {
                 promises.push(bot.getChat(id));
             }
 
-            const chats = await Promise.all(promises);
+            const chats: Chat[] = [];
+            for (const promise of promises) {
+                try {
+                    const loadedChat = await promise;
+                    chats.push(loadedChat);
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
             const simpleChats: SimpleChat[] = [];
             for (const chat of chats) {
                 simpleChats.push(

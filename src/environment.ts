@@ -6,6 +6,7 @@ export class Environment {
     static BASE_URL: string;
     static ADMIN_IDS: number[];
     static LOG_NEW_MESSAGES: boolean;
+    static POPULAR_SERVER_ID: string;
 
     static load() {
         Environment.BOT_TOKEN = process.env.BOT_TOKEN;
@@ -15,5 +16,6 @@ export class Environment {
         Environment.BASE_URL = process.env.BASE_URL;
         Environment.ADMIN_IDS = process.env.ADMIN_IDS.split(",").map(e => parseInt(e.trim(), 10));
         Environment.LOG_NEW_MESSAGES = process.env.LOG_NEW_MESSAGES === "true";
+        Environment.POPULAR_SERVER_ID = process.env.POPULAR_SERVER_ID;
     }
 }

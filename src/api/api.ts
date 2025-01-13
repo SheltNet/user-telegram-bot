@@ -1,6 +1,6 @@
 import {Environment} from "../environment";
 import axios from "axios";
-import {ApiResponse, UpdateUserModel, UserModel} from "../model/responde-models";
+import {AddClientResponse, ApiResponse, UpdateUserModel, UserModel} from "../model/responde-models";
 
 export class Api {
     static async getSub(fromId: number): Promise<string | null> {
@@ -118,4 +118,33 @@ export class Api {
         }
     }
 
+    static async addInbound(serverId: string, token: string): Promise<string | null> {
+        if (!token) return Promise.resolve(null);
+
+        try {
+            const addResponse = await axios.post<ApiResponse<AddClientResponse>>(`${Environment.BASE_URL}/inbounds`,
+                {"userToken": token, "serverIds": [serverId]},
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+            return Promise.resolve(addResponse.data.response[0].clientSub);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
+
+    static async createSubscription(userToken: string, subscription: string): Promise<string | null> {
+        if (!userToken || !subscription) return Promise.resolve(null);
+
+        try {
+            const createResponse = await axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/subscriptions`,
+                {"userToken": userToken, "subscription": subscription},
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+            return Promise.resolve(createResponse.data.response);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
 }

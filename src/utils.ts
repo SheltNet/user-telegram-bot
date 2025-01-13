@@ -5,16 +5,16 @@ import {ApiResponse, TokenTamedInfo} from "./model/responde-models";
 import {Environment} from "./environment";
 import {ChatCommand} from "./model/chat-command";
 
-export function generateRandomString(length?: number, charSet?: string): string {
+export function generateRandomString(length?: number, charSet?: string, withPrefix?: boolean): string {
     if (!length) return "";
 
-    const characters = charSet || "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const characters = charSet || "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012356789";
     let result = "";
     for (let i = 0; i < length; i++) {
         const randomIndex = Math.floor(Math.random() * characters.length);
         result += characters[randomIndex];
     }
-    return result;
+    return result + withPrefix ? "4" : "";
 }
 
 export async function getUserState(fromId: number): Promise<State> {

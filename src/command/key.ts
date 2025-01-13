@@ -79,9 +79,8 @@ export class Key extends ChatCommand {
             return;
         }
 
-        const startText = "Ваш ключ:\n\n";
-        const message = `${sub}`;
-        const fullMessage = `${startText}\n${message}`;
+        const startText = "Ваш ключ: ";
+        const fullMessage = `${startText}${sub}`;
 
         const canvas = createCanvas(100, 100);
         await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
@@ -110,10 +109,10 @@ export class Key extends ChatCommand {
                     caption_entities: [
                         {
                             type: "code",
-                            offset: startText.length + 1,
-                            length: message.length,
+                            offset: startText.length,
+                            length: sub.length,
                         }
-                    ]
+                    ],
                 },
                 {
                     reply_markup: homeMarkup,
@@ -125,17 +124,31 @@ export class Key extends ChatCommand {
             fs.rmSync(imagePath);
         } else {
             await bot.deleteMessage(chatId, waitMessage.message_id);
-            await bot.sendPhoto(
+            const message = await bot.sendPhoto(
                 chatId,
                 canvas.toBuffer(),
                 {
-                    caption: fullMessage,
-                    parse_mode: "MarkdownV2",
                     reply_markup: homeMarkup,
+                    has_spoiler: true
                 },
                 {
                     filename: "qrcode.png",
                     contentType: "image/png"
+                }
+            );
+            await bot.editMessageCaption(
+                fullMessage,
+                {
+                    chat_id: chatId,
+                    message_id: message.message_id,
+                    caption_entities: [
+                        {
+                            type: "spoiler",
+                            offset: startText.length,
+                            length: sub.length,
+                        }
+                    ],
+                    reply_markup: homeMarkup
                 }
             );
         }

@@ -20,3 +20,8 @@ export interface TokenTamedInfo {
     isTamed: boolean;
     telegramUserId: number;
 }
+
+export interface AddClientResponse {
+    clientId: string;
+    clientSub: string;
+}
