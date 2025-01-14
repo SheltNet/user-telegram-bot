@@ -1,5 +1,5 @@
 import {ChatCommand, Requirement, Requirements} from "../model/chat-command";
-import {CallbackQuery, Chat, Message} from "node-telegram-bot-api";
+import {CallbackQuery, Chat, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {Api} from "../api/api";
 import {bot} from "../index";
 import {SimpleChat} from "../model/models";
@@ -10,6 +10,12 @@ export class Chats extends ChatCommand {
 
     async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
+        const messageId = callback ? callback.message.message_id : null;
+
+        const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
+        const homeMarkup: InlineKeyboardMarkup = {
+            inline_keyboard: [[homeButton]]
+        };
 
         try {
             const usersResponse = await Api.getUsers();
@@ -43,10 +49,28 @@ export class Chats extends ChatCommand {
                     }
                 );
             }
-
-            await bot.sendMessage(chatId, JSON.stringify(simpleChats, null, 2));
+            if (callback) {
+                await bot.editMessageText(JSON.stringify(simpleChats, null, 2),
+                    {
+                        chat_id: chatId,
+                        message_id: messageId,
+                        reply_markup: homeMarkup
+                    });
+            } else {
+                await bot.sendMessage(chatId, JSON.stringify(simpleChats, null, 2));
+            }
         } catch (e) {
-            await bot.sendMessage(chatId, "Произошла ошибка");
+            if (callback) {
+                await bot.editMessageText("Произошла ошибка",
+                    {
+                        chat_id: chatId,
+                        message_id: messageId,
+                        reply_markup: homeMarkup
+                    }
+                );
+            } else {
+                await bot.sendMessage(chatId, "Произошла ошибка", {reply_markup: homeMarkup});
+            }
         }
     }
 }
