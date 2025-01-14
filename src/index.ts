@@ -1,10 +1,10 @@
 import TelegramBot, {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import "dotenv/config";
-import {State} from "./state";
-import {Environment} from "./environment";
+import {UserState} from "./model/user-state";
+import {Environment} from "./common/environment";
 import * as fs from "node:fs";
 import {UserModel} from "./model/responde-models";
-import {checkToken, getUserState, searchCommand, setUserState} from "./utils";
+import {checkToken, getUserState, searchCommand, setUserState} from "./util/utils";
 import {ChatCommand} from "./model/chat-command";
 import {Eval} from "./command/eval";
 import {Api} from "./api/api";
@@ -18,6 +18,7 @@ import {Chats} from "./command/chats";
 import {NewToken} from "./command/new-token";
 import {About} from "./command/about";
 import {PickServers, servers} from "./command/pick-servers";
+import {TokenType} from "./model/token-type";
 
 Environment.load();
 
@@ -56,38 +57,53 @@ bot.on("callback_query", async (query) => {
     ];
 
     if (query.data === "/pickservers") {
-        promises.push(commands.find(e => e instanceof PickServers).execute(query));
+        promises.splice(0, promises.length);
+        promises.push(
+            bot.answerCallbackQuery(
+                query.id,
+                {
+                    callback_query_id: query.id,
+                    cache_time: 0
+                }
+            ).catch(console.error)
+        );
+        promises.push(commands.find(e => e instanceof PickServers).execute(null, query));
     } else if (query.data === "/refreshservers") {
         const newServers = servers.map(e =>
-            (
-                {
-                    ...e,
-                    picked: false
-                }
-            )
+            ({...e, picked: false})
         );
         servers.splice(0, servers.length);
         servers.push(...newServers);
-        promises.push(commands.find(e => e instanceof PickServers).execute(query));
+        promises.push(commands.find(e => e instanceof PickServers).execute(null, query));
     } else if (query.data.startsWith("/toggle_server_")) {
         const server = query.data.split("/toggle_server_")[1];
-        const newServers = servers.map(e =>
-            (
-                {
-                    ...e,
-                    picked: e.name === server ? !e.picked : e.picked
-                }
-            )
-        );
-        servers.splice(0, servers.length);
-        servers.push(...newServers);
-
-        promises.push(commands.find(e => e instanceof PickServers).execute(query));
-    } else if (query.data === "/newsimpletoken") {
+        const pickedServersLength = servers.filter(e => e.picked).length;
+        if (pickedServersLength >= 2 && !servers.filter(e => e.name === server)[0].picked) {
+            promises.splice(0, promises.length);
+            promises.push(
+                bot.answerCallbackQuery(
+                    query.id,
+                    {
+                        show_alert: true,
+                        text: "Вы выбрали максимальное количество серверов!",
+                        callback_query_id: query.id,
+                        cache_time: 0
+                    }
+                ).catch(console.error)
+            );
+        } else {
+            const newServers = servers.map(e =>
+                ({...e, picked: e.name === server ? !e.picked : e.picked})
+            );
+            servers.splice(0, servers.length);
+            servers.push(...newServers);
+            promises.push(commands.find(e => e instanceof PickServers).execute(null, query));
+        }
+    } else if (query.data === "/newadvancedtoken") {
         const command = commands.find(e => e instanceof NewToken);
-        promises.push(command.execute(query, /\/newtoken (.+)/.exec("/newtoken 1")));
+        promises.push(command.execute(null, query, /\/newtoken (.+)/.exec("/newtoken 1")));
     } else {
-        promises.push(findAndExecuteCommand(query, query.data));
+        promises.push(findAndExecuteCommand(null, query, query.data));
     }
 
     await Promise.all(promises);
@@ -108,55 +124,62 @@ bot.on("text", async (msg) => {
     };
 
     const token = text.trim();
-    const isSimple = token.includes("4");
-
     const currentState = await getUserState(fromId);
-    switch (currentState) {
-        case State.Token:
-            if (await checkToken(fromId, token)) {
-                let user: UserModel;
 
-                try {
-                    user = await Api.getUser(fromId);
-                } catch (e) {
+    switch (currentState) {
+        case UserState.Token:
+            const tokenInfo = await checkToken(fromId, token);
+            if (!tokenInfo) {
+                await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
+                return;
+            }
+
+            let user: UserModel;
+
+            try {
+                user = await Api.getUser(fromId);
+            } catch (e) {
+                await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
+                return;
+            }
+
+            if (!user) {
+                if (!await Api.addUser(fromId, token)) {
                     await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
                     return;
                 }
+            }
 
-                if (!user) {
-                    if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
-                        return;
-                    }
-                }
+            await setUserState(fromId, UserState.Registered);
+            const message = await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
 
-                await setUserState(fromId, State.Registered);
-                await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-
-                if (isSimple) {
-                    const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
-                    const subId = await Api.createSubscription(token, sub);
-                    await setUserState(fromId, State.Done);
-                    await commands.find(e => e instanceof Key).execute(msg);
-                } else {
-                    await commands.find(e => e instanceof Menu).execute(msg);
-                }
-            } else {
-                await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
+            if (tokenInfo.type == TokenType.Simple.valueOf()) {
+                const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
+                await Api.createSubscription(token, sub);
+                await setUserState(fromId, UserState.Done);
+                await commands.find(e => e instanceof Key).execute(msg);
+            } else if (tokenInfo.type == TokenType.Advanced.valueOf()) {
+                await setUserState(fromId, UserState.PickServers);
+                await commands.find(e => e instanceof PickServers).execute(message);
             }
             break;
-        case State.Registered:
+        case UserState.Registered:
             await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
             break;
-        case State.Done:
+        case UserState.PickServers:
             await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
             break;
-
+        case UserState.ConfirmPick:
+            await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
+            break;
+        case UserState.Done:
+            await bot.sendMessage(chatId, "Неизвестная команда.", {reply_markup: homeMarkup});
+            break;
     }
 });
 
-async function findAndExecuteCommand(msg: Message | CallbackQuery, text?: string): Promise<boolean> {
-    const fromId = msg.from.id;
+async function findAndExecuteCommand(msg?: Message, callback?: CallbackQuery, text?: string): Promise<boolean> {
+    const fromId = msg ? msg.from.id : callback.from.id;
     const cmdText = text ?? (msg as Message).text;
 
     const command = searchCommand(commands, cmdText);
@@ -168,7 +191,7 @@ async function findAndExecuteCommand(msg: Message | CallbackQuery, text?: string
             return;
         }
 
-        await command.execute(msg, command.regexp.exec(cmdText));
+        await command.execute(msg, callback, command.regexp.exec(cmdText));
         return true;
     }
 

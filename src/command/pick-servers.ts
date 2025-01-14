@@ -1,4 +1,4 @@
-import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "node-telegram-bot-api";
+import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
 import {bot} from "../index";
 
@@ -13,8 +13,10 @@ export const servers = [
 export class PickServers extends ChatCommand {
     regexp = null;
 
-    async execute(msg: CallbackQuery): Promise<void> {
-        const chatId = msg.from.id;
+    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+        const chatId = msg ? msg.chat.id : callback.message.chat.id;
+        const messageId = msg ? msg.message_id : callback.message.message_id;
+
         const topPartMarkup: InlineKeyboardButton[] = [
             {
                 text: "🏠 Главная",
@@ -48,11 +50,12 @@ export class PickServers extends ChatCommand {
         fullArray.push([{text: "☑️ Закончить", callback_data: "/donepicking"}]);
 
         const fullMarkup: InlineKeyboardMarkup = {inline_keyboard: fullArray};
+        const text = "Выберите подходящие Вам серверы";
 
-        await bot.editMessageText("Выберите подходящие Вам серверы",
+        await bot.editMessageText(text,
             {
                 chat_id: chatId,
-                message_id: msg.message.message_id,
+                message_id: messageId,
                 reply_markup: fullMarkup
             }
         ).catch(console.error);

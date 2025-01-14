@@ -1,7 +1,7 @@
 import {CallbackQuery, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
-import {getUserState} from "../utils";
-import {State} from "../state";
+import {getUserState} from "../util/utils";
+import {UserState} from "../model/user-state";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
@@ -10,12 +10,12 @@ import {bot} from "../index";
 export class Config extends ChatCommand {
     regexp = /\/config/;
 
-    async execute(msg: Message | CallbackQuery): Promise<void> {
-        const chatId = "chat" in msg ? msg.chat.id : msg.message.chat.id;
-        const fromId = msg.from.id;
+    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+        const chatId = msg ? msg.chat.id : callback.message.chat.id;
+        const fromId = msg ? msg.from.id : callback.from.id;
 
         const currentState = await getUserState(fromId);
-        if (currentState.valueOf() < State.Registered.valueOf()) {
+        if (currentState.valueOf() < UserState.Registered.valueOf()) {
             await bot.sendMessage(chatId, "Сначала завершите регистрацию.");
             return;
         }

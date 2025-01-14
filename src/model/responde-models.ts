@@ -16,9 +16,9 @@ export interface UpdateUserModel {
     state?: number;
 }
 
-export interface TokenTamedInfo {
-    isTamed: boolean;
-    telegramUserId: number;
+export interface TokenInfo {
+    telegramUserId?: number | null;
+    type: number;
 }
 
 export interface AddClientResponse {

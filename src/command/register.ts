@@ -1,15 +1,15 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
-import {State} from "../state";
+import {UserState} from "../model/user-state";
 import {bot} from "../index";
-import {getUserState} from "../utils";
+import {getUserState} from "../util/utils";
 
 export class Register extends ChatCommand {
     regexp = /\/register/;
 
-    async execute(msg: Message | CallbackQuery): Promise<void> {
-        const chatId = msg.from.id;
-        const fromId = msg.from.id;
+    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+        const chatId = msg ? msg.chat.id : callback.message.chat.id;
+        const fromId = msg ? msg.from.id : callback.from.id;
 
         const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
         const homeMarkup: InlineKeyboardMarkup = {
@@ -17,18 +17,18 @@ export class Register extends ChatCommand {
         };
 
         const currentState = await getUserState(fromId);
-        if (currentState.valueOf() > State.Token.valueOf()) {
+        if (currentState.valueOf() > UserState.Token.valueOf()) {
             await bot.sendMessage(chatId, "Вы уже зарегистрированы в SheltNet!",
                 {reply_markup: homeMarkup});
             return;
         }
 
-        if ("message" in msg) {
+        if (callback) {
             await bot.editMessageText(
                 "Для регистрации отправьте мне свой код доступа.",
                 {
                     chat_id: chatId,
-                    message_id: msg.message.message_id,
+                    message_id: callback.message.message_id,
                     reply_markup: homeMarkup
                 }
             );

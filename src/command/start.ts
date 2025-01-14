@@ -1,13 +1,15 @@
 import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
-import {checkToken, getUserState, setUserState} from "../utils";
-import {State} from "../state";
+import {checkToken, getUserState, setUserState} from "../util/utils";
+import {UserState} from "../model/user-state";
 import {UserModel} from "../model/responde-models";
 import {Api} from "../api/api";
 import {bot, commands} from "../index";
 import {Menu} from "./menu";
-import {Environment} from "../environment";
+import {Environment} from "../common/environment";
 import {Key} from "./key";
+import {TokenType} from "../model/token-type";
+import {PickServers} from "./pick-servers";
 
 export class Start extends ChatCommand {
     regexp = /\/start/;
@@ -22,7 +24,7 @@ export class Start extends ChatCommand {
         };
 
         const currentState = await getUserState(fromId);
-        if (currentState.valueOf() >= State.Registered.valueOf()) {
+        if (currentState.valueOf() >= UserState.Registered.valueOf()) {
             await bot.sendMessage(chatId, "Здравствуйте!");
             await commands.find(e => e instanceof Menu).execute(msg);
             return;
@@ -32,40 +34,41 @@ export class Start extends ChatCommand {
 
         const textSplit = msg.text.split(" ");
         const token = textSplit.length == 1 ? null : textSplit[1];
-        const isSimple = token ? token.includes("4") : false;
 
         if (token) {
-            const tokenIsValid = await checkToken(fromId, token);
-            if (tokenIsValid) {
-                let user: UserModel;
+            const tokenInfo = await checkToken(fromId, token);
+            if (!tokenInfo) {
+                await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
+                return;
+            }
 
-                try {
-                    user = await Api.getUser(fromId);
-                } catch (e) {
+            let user: UserModel;
+
+            try {
+                user = await Api.getUser(fromId);
+            } catch (e) {
+                await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
+                return;
+            }
+
+            if (!user) {
+                if (!await Api.addUser(fromId, token)) {
                     await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
                     return;
                 }
+            }
 
-                if (!user) {
-                    if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
-                        return;
-                    }
-                }
+            await setUserState(fromId, UserState.Registered);
+            const message = await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
 
-                await setUserState(fromId, State.Registered);
-                await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
-
-                if (isSimple) {
-                    const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
-                    const subId = await Api.createSubscription(token, sub);
-                    await setUserState(fromId, State.Done);
-                    await commands.find(e => e instanceof Key).execute(msg);
-                } else {
-                    await commands.find(e => e instanceof Menu).execute(msg);
-                }
-            } else {
-                await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
+            if (tokenInfo.type == TokenType.Simple.valueOf()) {
+                const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
+                await Api.createSubscription(token, sub);
+                await setUserState(fromId, UserState.Done);
+                await commands.find(e => e instanceof Key).execute(msg);
+            } else if (tokenInfo.type == TokenType.Advanced.valueOf()) {
+                await setUserState(fromId, UserState.PickServers);
+                await commands.find(e => e instanceof PickServers).execute(message);
             }
         } else {
             await bot.sendMessage(
