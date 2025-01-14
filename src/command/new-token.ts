@@ -12,8 +12,7 @@ export class NewToken extends ChatCommand {
     async execute(msg?: Message, callback?: CallbackQuery, match?: RegExpExecArray): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
 
-        const textSplit = "text" in msg ? msg.text.split(" ") : ["", ""];
-        const advanced = (match ? match[1] : textSplit[1]) == "1";
+        const advanced = (match ? match[1]: "") == "1";
         const tokenType = advanced ? TokenType.Advanced : TokenType.Simple;
 
         const startText = `Добавлен новый ${tokenType.toString()} токен: `;
@@ -27,7 +26,6 @@ export class NewToken extends ChatCommand {
         const homeMarkup: InlineKeyboardMarkup = {
             inline_keyboard: [[homeButton]]
         };
-
 
         try {
             const isAdded = await Api.addToken(generatedToken, tokenType.valueOf());
