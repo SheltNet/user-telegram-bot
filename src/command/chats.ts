@@ -1,5 +1,5 @@
 import {ChatCommand, Requirement, Requirements} from "../model/chat-command";
-import {Chat, Message} from "node-telegram-bot-api";
+import {CallbackQuery, Chat, Message} from "node-telegram-bot-api";
 import {Api} from "../api/api";
 import {bot} from "../index";
 import {SimpleChat} from "../model/models";
@@ -8,8 +8,8 @@ export class Chats extends ChatCommand {
     regexp = /\/chats/;
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
-    async execute(msg: Message): Promise<void> {
-        const chatId = msg.chat.id;
+    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
+        const chatId = msg ? msg.chat.id : callback.message.chat.id;
 
         try {
             const usersResponse = await Api.getUsers();
