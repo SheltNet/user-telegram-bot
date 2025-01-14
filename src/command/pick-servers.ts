@@ -13,7 +13,7 @@ export const servers = [
 export class PickServers extends ChatCommand {
     regexp = null;
 
-    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
         const messageId = msg ? msg.message_id : callback.message.message_id;
 

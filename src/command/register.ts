@@ -7,7 +7,7 @@ import {getUserState} from "../util/utils";
 export class Register extends ChatCommand {
     regexp = /\/register/;
 
-    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
         const fromId = msg ? msg.from.id : callback.from.id;
 

@@ -9,7 +9,7 @@ export class NewToken extends ChatCommand {
     regexp = /\/newtoken/;
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
-    async execute(msg: Message, callback: CallbackQuery, match?: RegExpExecArray): Promise<void> {
+    async execute(msg?: Message, callback?: CallbackQuery, match?: RegExpExecArray): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
 
         const textSplit = "text" in msg ? msg.text.split(" ") : ["", ""];

@@ -7,7 +7,7 @@ export class Eval extends ChatCommand {
     regexp = /\/ae (.+)/;
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
-    async execute(msg: Message, callback: CallbackQuery, match: RegExpExecArray): Promise<void> {
+    async execute(msg?: Message, callback?: CallbackQuery, match?: RegExpExecArray): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
         const resp = eval(match[1]);
 
