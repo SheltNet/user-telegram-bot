@@ -7,7 +7,7 @@ export class Users extends ChatCommand {
     regexp = /\/users/;
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
-    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
 
         try {

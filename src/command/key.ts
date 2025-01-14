@@ -12,7 +12,7 @@ import * as fs from "node:fs";
 export class Key extends ChatCommand {
     regexp = /\/key/;
 
-    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
         const chatId = msg ? msg.chat.id : callback.message.chat.id;
         const fromId = msg ? msg.from.id : callback.from.id;
 
