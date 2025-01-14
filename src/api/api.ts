@@ -1,4 +1,4 @@
-import {Environment} from "../environment";
+import {Environment} from "../common/environment";
 import axios from "axios";
 import {AddClientResponse, ApiResponse, UpdateUserModel, UserModel} from "../model/responde-models";
 
@@ -42,12 +42,12 @@ export class Api {
         }
     }
 
-    static async addToken(token: string): Promise<boolean> {
+    static async addToken(token: string, type: number): Promise<boolean> {
         if (!token) return Promise.resolve(false);
 
         try {
             const addResponse = await axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/tokens`,
-                {"token": token},
+                {"token": token, "type": type},
                 {headers: {"X-API-KEY": Environment.API_KEY}});
 
             console.log(addResponse);

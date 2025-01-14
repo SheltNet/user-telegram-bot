@@ -7,7 +7,8 @@ abstract class ChatCommand {
     requirements = Requirements.Build();
 
     abstract execute(
-        msg: Message | CallbackQuery,
+        msg?: Message,
+        callback?: CallbackQuery,
         match?: RegExpExecArray
     ): Promise<void>;
 }

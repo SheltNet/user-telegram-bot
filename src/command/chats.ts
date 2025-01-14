@@ -9,7 +9,7 @@ export class Chats extends ChatCommand {
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
     async execute(msg: Message): Promise<void> {
-        const chatId = msg.from.id;
+        const chatId = msg.chat.id;
 
         try {
             const usersResponse = await Api.getUsers();

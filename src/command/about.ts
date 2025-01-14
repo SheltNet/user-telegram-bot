@@ -5,8 +5,8 @@ import {bot} from "../index";
 export class About extends ChatCommand {
     regexp = /\/about/;
 
-    async execute(msg: Message | CallbackQuery) {
-        const chatId = "chat" in msg ? msg.chat.id : msg.message.chat.id;
+    async execute(msg: Message, callback: CallbackQuery) {
+        const chatId = msg ? msg.chat.id : callback.message.chat.id;
 
         await bot.sendMessage(chatId, "Заглушка для информации о сервисе.");
     }

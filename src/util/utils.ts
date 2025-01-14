@@ -1,26 +1,26 @@
-import {State} from "./state";
-import {Api} from "./api/api";
+import {UserState} from "../model/user-state";
+import {Api} from "../api/api";
 import axios from "axios";
-import {ApiResponse, TokenTamedInfo} from "./model/responde-models";
-import {Environment} from "./environment";
-import {ChatCommand} from "./model/chat-command";
+import {ApiResponse, TokenInfo} from "../model/responde-models";
+import {Environment} from "../common/environment";
+import {ChatCommand} from "../model/chat-command";
 
-export function generateRandomString(length?: number, charSet?: string, withPrefix?: boolean): string {
+export function generateRandomString(length?: number, charSet?: string): string {
     if (!length) return "";
 
-    const characters = charSet || "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012356789";
+    const characters = charSet || "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < length; i++) {
         const randomIndex = Math.floor(Math.random() * characters.length);
         result += characters[randomIndex];
     }
-    return result + withPrefix ? "4" : "";
+    return result;
 }
 
-export async function getUserState(fromId: number): Promise<State> {
+export async function getUserState(fromId: number): Promise<UserState> {
     try {
         const user = await Api.getUser(fromId);
-        if (!user) return State.Token;
+        if (!user) return UserState.Token;
         return getEnumKeyByValue(user.state);
     } catch (e) {
         console.error(e);
@@ -28,7 +28,7 @@ export async function getUserState(fromId: number): Promise<State> {
     }
 }
 
-export async function setUserState(fromId: number, state: State): Promise<boolean> {
+export async function setUserState(fromId: number, state: UserState): Promise<boolean> {
     try {
         const updateResponse = await Api.updateUser(fromId, {state: state.valueOf()});
         return Promise.resolve(updateResponse);
@@ -38,12 +38,12 @@ export async function setUserState(fromId: number, state: State): Promise<boolea
     }
 }
 
-export function getEnumKeyByValue(value: number): State | undefined {
-    return Object.values(State).includes(value) ? (value as State) : undefined;
+export function getEnumKeyByValue(value: number): UserState | undefined {
+    return Object.values(UserState).includes(value) ? (value as UserState) : undefined;
 }
 
-export async function checkToken(fromId: number, token: string): Promise<boolean> {
-    if (!token || !fromId) return Promise.resolve(false);
+export async function checkToken(fromId: number, token: string): Promise<TokenInfo | null> {
+    if (!token || !fromId) return Promise.resolve(null);
 
     try {
         const existsResponse = await axios.get<ApiResponse<boolean>>(`${Environment.BASE_URL}/tokens/${token}/exists`,
@@ -52,15 +52,18 @@ export async function checkToken(fromId: number, token: string): Promise<boolean
 
         const isTokenExists = existsResponse.data.response;
         if (!isTokenExists) {
-            return Promise.resolve(false);
+            return Promise.resolve(null);
         }
 
-        const tamedResponse = await axios.get<ApiResponse<TokenTamedInfo>>(`${Environment.BASE_URL}/tokens/${token}/tamed`,
+        const infoResponse = await axios.get<ApiResponse<TokenInfo>>(`${Environment.BASE_URL}/tokens/${token}/info`,
             {headers: {"X-API-KEY": Environment.API_KEY}});
-        console.log(tamedResponse);
+        console.log(infoResponse);
 
-        const tamedInfo = tamedResponse.data.response;
-        return Promise.resolve(!tamedInfo.isTamed || tamedInfo.telegramUserId == fromId);
+        const info = infoResponse.data.response;
+        const validToken = !info.telegramUserId || info.telegramUserId == fromId;
+        if (!validToken) return Promise.resolve(null);
+
+        return Promise.resolve(info);
     } catch (e) {
         console.error(e);
         return Promise.reject(e);

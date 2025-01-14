@@ -1,23 +1,23 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../model/chat-command";
-import {generateRandomString, getUserState} from "../utils";
-import {State} from "../state";
+import {generateRandomString, getUserState} from "../util/utils";
+import {UserState} from "../model/user-state";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
 import {bot} from "../index";
-import {Environment} from "../environment";
+import {Environment} from "../common/environment";
 import * as fs from "node:fs";
 
 export class Key extends ChatCommand {
     regexp = /\/key/;
 
-    async execute(msg: Message | CallbackQuery): Promise<void> {
-        const chatId = "chat" in msg ? msg.chat.id : msg.message.chat.id;
-        const fromId = msg.from.id;
+    async execute(msg: Message, callback: CallbackQuery): Promise<void> {
+        const chatId = msg ? msg.chat.id : callback.message.chat.id;
+        const fromId = msg ? msg.from.id : callback.from.id;
 
         const currentState = await getUserState(fromId);
-        if (currentState.valueOf() < State.Registered.valueOf()) {
+        if (currentState.valueOf() < UserState.Registered.valueOf()) {
             await bot.sendMessage(chatId, "Сначала завершите регистрацию.",
                 {
                     reply_markup: {
@@ -31,17 +31,17 @@ export class Key extends ChatCommand {
             inline_keyboard: [[{text: "❌ Отменить", callback_data: "/menu"}]]
         };
 
-        if ("message" in msg) {
+        if (callback) {
             await bot.editMessageText("Секунду...",
                 {
                     chat_id: chatId,
-                    message_id: msg.message.message_id,
+                    message_id: callback.message.message_id,
                     reply_markup: cancelMarkup
                 }
             );
         }
 
-        const waitMessage = "message" in msg ? msg.message :
+        const waitMessage = callback ? callback.message :
             await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
 
         const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
@@ -85,7 +85,7 @@ export class Key extends ChatCommand {
         const canvas = createCanvas(100, 100);
         await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
-        if ("message" in msg) {
+        if (callback) {
             const randomName = generateRandomString(36);
             const imagesFolderPath = `${Environment.DATA_PATH}/images`;
             const imagePath = `${imagesFolderPath}/${randomName}.png`;
@@ -143,7 +143,7 @@ export class Key extends ChatCommand {
                     message_id: message.message_id,
                     caption_entities: [
                         {
-                            type: "spoiler",
+                            type: "code",
                             offset: startText.length,
                             length: sub.length,
                         }
