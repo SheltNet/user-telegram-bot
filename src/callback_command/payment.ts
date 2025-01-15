@@ -2,7 +2,7 @@ import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "node-te
 import {CallbackCommand} from "../base/callback-command";
 import {bot} from "../index";
 import {ignore} from "../util/utils";
-import {CallbackMenu} from "./menu";
+import {Menu} from "./menu";
 import {Environment} from "../common/environment";
 
 export class Payment extends CallbackCommand {
@@ -14,7 +14,7 @@ export class Payment extends CallbackCommand {
         const chatId = query.message.chat.id;
         const messageId = query.message.message_id;
 
-        const homeButton: InlineKeyboardButton = new CallbackMenu().asButton();
+        const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         const paymentMessage = Environment.PAYMENT_DETAILS;

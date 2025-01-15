@@ -5,7 +5,7 @@ import {Requirement} from "../base/requirement";
 import {CallbackCommand} from "../base/callback-command";
 import {bot} from "../index";
 import {SimpleChat} from "../model/models";
-import {CallbackMenu} from "./menu";
+import {Menu} from "./menu";
 import {Refresh} from "./refresh";
 import {ignore} from "../util/utils";
 
@@ -18,11 +18,11 @@ export class Online extends CallbackCommand {
     async execute(query: CallbackQuery): Promise<void> {
         const chatId = query.message.chat.id;
         const messageId = query.message.message_id;
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
         const replyMarkup: InlineKeyboardMarkup = {
             inline_keyboard: [
                 [new Refresh(null, this.data).asButton()],
-                [new CallbackMenu().asButton()]
+                [new Menu().asButton()]
             ]
         };
 

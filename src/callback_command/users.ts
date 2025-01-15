@@ -4,7 +4,7 @@ import {bot} from "../index";
 import {CallbackCommand} from "../base/callback-command";
 import {Requirements} from "../base/requirements";
 import {Requirement} from "../base/requirement";
-import {CallbackMenu} from "./menu";
+import {Menu} from "./menu";
 import {ignore} from "../util/utils";
 
 export class Users extends CallbackCommand {
@@ -17,7 +17,7 @@ export class Users extends CallbackCommand {
         const chatId = query.message.chat.id;
         const messageId = query.message.message_id;
 
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
 
         try {
             const usersResponse = await Api.getUsers();

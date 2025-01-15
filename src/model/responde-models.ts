@@ -25,3 +25,14 @@ export interface AddClientResponse {
     clientId: string;
     clientSub: string;
 }
+
+export interface ServerModel {
+    id: string;
+    locationIndex: number;
+    url: string;
+    name: string;
+    port: number;
+    path: string;
+    subsPort: number;
+    subsPath: string;
+}

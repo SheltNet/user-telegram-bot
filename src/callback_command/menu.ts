@@ -3,7 +3,7 @@ import {CallbackCommand} from "../base/callback-command";
 import {bot} from "../index";
 import {generateMenuMarkup, getUserState, ignore} from "../util/utils";
 
-export class CallbackMenu extends CallbackCommand {
+export class Menu extends CallbackCommand {
 
     text = "🏠 Главная";
     data = "/menu";
@@ -12,7 +12,7 @@ export class CallbackMenu extends CallbackCommand {
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
         const state = await getUserState(fromId);
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
         const replyMarkup = generateMenuMarkup(fromId, state);
 
         try {

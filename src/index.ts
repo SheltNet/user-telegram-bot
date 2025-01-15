@@ -9,25 +9,26 @@ import {Eval} from "./command/eval";
 import {Api} from "./api/api";
 import {Register} from "./callback_command/register";
 import {Start} from "./command/start";
-import {CallbackKey} from "./callback_command/key";
+import {Key} from "./callback_command/key";
 import {Config} from "./command/config";
-import {Menu} from "./command/menu";
+import {TextMenu} from "./command/menu";
 import {Users} from "./callback_command/users";
 import {Chats} from "./callback_command/chats";
 import {NewToken} from "./callback_command/new-token";
 import {About} from "./callback_command/about";
-import {CallbackPickServers} from "./callback_command/pick-servers";
+import {PickServers} from "./callback_command/pick-servers";
 import {TokenType} from "./model/token-type";
 import {CallbackCommand} from "./base/callback-command";
 import {Refresh} from "./callback_command/refresh";
 import {ToggleServer} from "./callback_command/toggle-server";
-import {CallbackMenu} from "./callback_command/menu";
+import {Menu} from "./callback_command/menu";
 import {NewAdvancedToken} from "./callback_command/new-advanced-token";
 import {Online} from "./callback_command/online";
 import {RefreshServers} from "./callback_command/refresh-servers";
-import {Key} from "./command/key";
-import {PickServers} from "./command/pick-servers";
+import {TextKey} from "./command/key";
+import {TextPickServers} from "./command/pick-servers";
 import {Payment} from "./callback_command/payment";
+import {DonePickingServers} from "./callback_command/done-picking-servers";
 
 Environment.load();
 
@@ -35,12 +36,13 @@ export const bot = new TelegramBot(Environment.BOT_TOKEN, {polling: true});
 export const callbackCommands: CallbackCommand[] = [
     new Register(),
     new Refresh(),
-    new CallbackMenu(),
-    new CallbackKey(),
+    new Menu(),
+    new Key(),
     new About(),
-    new CallbackPickServers(),
+    new PickServers(),
     new ToggleServer(),
     new RefreshServers(),
+    new DonePickingServers(),
     new Payment(),
 
     new Users(),
@@ -51,9 +53,9 @@ export const callbackCommands: CallbackCommand[] = [
 ];
 export const chatCommands: ChatCommand[] = [
     new Start(),
-    new Menu(),
-    new Key(),
-    new PickServers(),
+    new TextMenu(),
+    new TextKey(),
+    new TextPickServers(),
 
     new Config(),
     new Eval(),
@@ -87,7 +89,7 @@ bot.on("text", async (msg) => {
         return;
     }
 
-    const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+    const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
 
     const token = text.trim();
 
@@ -117,10 +119,10 @@ bot.on("text", async (msg) => {
                     const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
                     await Api.createSubscription(token, sub);
                     await setUserState(fromId, UserState.Done);
-                    await chatCommands.find(e => e instanceof Key).execute(msg);
+                    await chatCommands.find(e => e instanceof TextKey).execute(msg);
                 } else if (tokenInfo.type == TokenType.Advanced.valueOf()) {
                     await setUserState(fromId, UserState.PickServers);
-                    await chatCommands.find(e => e instanceof PickServers).execute(message);
+                    await chatCommands.find(e => e instanceof TextPickServers).execute(message);
                 }
                 break;
             case UserState.Registered:

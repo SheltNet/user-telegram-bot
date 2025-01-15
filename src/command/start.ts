@@ -4,12 +4,12 @@ import {checkToken, getUserState, ignore, setUserState} from "../util/utils";
 import {UserState} from "../model/user-state";
 import {Api} from "../api/api";
 import {bot, chatCommands} from "../index";
-import {Menu} from "./menu";
+import {TextMenu} from "./menu";
 import {Environment} from "../common/environment";
 import {TokenType} from "../model/token-type";
-import {CallbackMenu} from "../callback_command/menu";
-import {Key} from "./key";
-import {PickServers} from "./pick-servers";
+import {Menu} from "../callback_command/menu";
+import {TextKey} from "./key";
+import {TextPickServers} from "./pick-servers";
 
 export class Start extends ChatCommand {
     regexp = /\/start/;
@@ -18,13 +18,13 @@ export class Start extends ChatCommand {
         const chatId = msg.chat.id;
         const fromId = msg.from.id;
 
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
 
         try {
             const currentState = await getUserState(fromId);
             if (currentState.valueOf() >= UserState.Registered.valueOf()) {
                 await bot.sendMessage(chatId, "Здравствуйте!");
-                await chatCommands.find(e => e instanceof Menu).execute(msg);
+                await chatCommands.find(e => e instanceof TextMenu).execute(msg);
                 return;
             }
 
@@ -55,10 +55,10 @@ export class Start extends ChatCommand {
                     const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
                     await Api.createSubscription(token, sub);
                     await setUserState(fromId, UserState.Done);
-                    await chatCommands.find(e => e instanceof Key).execute(msg);
+                    await chatCommands.find(e => e instanceof TextKey).execute(msg);
                 } else if (tokenInfo.type == TokenType.Advanced.valueOf()) {
                     await setUserState(fromId, UserState.PickServers);
-                    await chatCommands.find(e => e instanceof PickServers).execute(message);
+                    await chatCommands.find(e => e instanceof TextPickServers).execute(message);
                 }
             } else {
                 await bot.sendMessage(

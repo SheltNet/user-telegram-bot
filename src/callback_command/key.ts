@@ -8,11 +8,11 @@ import {bot} from "../index";
 import {Environment} from "../common/environment";
 import * as fs from "node:fs";
 import {CallbackCommand} from "../base/callback-command";
-import {CallbackMenu} from "./menu";
+import {Menu} from "./menu";
 import {Refresh} from "./refresh";
 import {Register} from "./register";
 
-export class CallbackKey extends CallbackCommand {
+export class Key extends CallbackCommand {
 
     text = "🔑 Ключ";
     data = "/key";
@@ -21,7 +21,7 @@ export class CallbackKey extends CallbackCommand {
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
 
-        const callbackMenu = new CallbackMenu();
+        const callbackMenu = new Menu();
 
         const cancelButton: InlineKeyboardButton = {text: "❌ Отменить", callback_data: callbackMenu.data};
         const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
@@ -46,7 +46,7 @@ export class CallbackKey extends CallbackCommand {
                     message_id: query.message.message_id,
                     reply_markup: cancelMarkup
                 }
-            );
+            ).catch(ignore);
 
             const sub = await Api.getSub(fromId);
             if (!sub) {
@@ -65,73 +65,42 @@ export class CallbackKey extends CallbackCommand {
             const canvas = createCanvas(100, 100);
             await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
-            if (query) {
-                const randomName = generateRandomString(36);
-                const imagesFolderPath = `${Environment.DATA_PATH}/images`;
-                const imagePath = `${imagesFolderPath}/${randomName}.png`;
+            const randomName = generateRandomString(36);
+            const imagesFolderPath = `${Environment.DATA_PATH}/images`;
+            const imagePath = `${imagesFolderPath}/${randomName}.png`;
 
-                if (!fs.existsSync(imagesFolderPath)) {
-                    fs.mkdirSync(imagesFolderPath);
-                }
-
-                if (fs.existsSync(imagePath)) {
-                    fs.rmSync(imagePath);
-                }
-
-                fs.writeFileSync(imagePath, canvas.toBuffer());
-
-                await bot.editMessageMedia(
-                    {
-                        type: "photo",
-                        media: `attach://${imagePath}`,
-                        has_spoiler: true,
-                        caption: fullMessage,
-                        caption_entities: [
-                            {
-                                type: "code",
-                                offset: startText.length,
-                                length: sub.length,
-                            }
-                        ],
-                    },
-                    {
-                        reply_markup: homeMarkup,
-                        chat_id: chatId,
-                        message_id: query.message.message_id
-                    }
-                );
-
-                fs.rmSync(imagePath);
-            } else {
-                await bot.deleteMessage(chatId, query.message.message_id);
-                const message = await bot.sendPhoto(
-                    chatId,
-                    canvas.toBuffer(),
-                    {
-                        reply_markup: homeMarkup,
-                        has_spoiler: true
-                    },
-                    {
-                        filename: "qrcode.png",
-                        contentType: "image/png"
-                    }
-                );
-                await bot.editMessageCaption(
-                    fullMessage,
-                    {
-                        chat_id: chatId,
-                        message_id: message.message_id,
-                        caption_entities: [
-                            {
-                                type: "code",
-                                offset: startText.length,
-                                length: sub.length,
-                            }
-                        ],
-                        reply_markup: homeMarkup
-                    }
-                );
+            if (!fs.existsSync(imagesFolderPath)) {
+                fs.mkdirSync(imagesFolderPath);
             }
+
+            if (fs.existsSync(imagePath)) {
+                fs.rmSync(imagePath);
+            }
+
+            fs.writeFileSync(imagePath, canvas.toBuffer());
+
+            await bot.editMessageMedia(
+                {
+                    type: "photo",
+                    media: `attach://${imagePath}`,
+                    has_spoiler: true,
+                    caption: fullMessage,
+                    caption_entities: [
+                        {
+                            type: "code",
+                            offset: startText.length,
+                            length: sub.length,
+                        }
+                    ],
+                },
+                {
+                    reply_markup: homeMarkup,
+                    chat_id: chatId,
+                    message_id: query.message.message_id
+                }
+            );
+
+            fs.rmSync(imagePath);
         } catch (e) {
             console.error(e);
             await bot.editMessageText("Произошла ошибка.",

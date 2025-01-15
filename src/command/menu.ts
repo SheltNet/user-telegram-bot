@@ -1,24 +1,17 @@
-import {InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
+import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import {ChatCommand} from "../base/chat-command";
-import {generateMenuMarkup, getUserState, ignore} from "../util/utils";
-import {bot} from "../index";
-import {CallbackMenu} from "../callback_command/menu";
+import {buildSimpleQuery} from "../util/utils";
+import {bot, callbackCommands} from "../index";
+import {Menu} from "../callback_command/menu";
 
-export class Menu extends ChatCommand {
+export class TextMenu extends ChatCommand {
     regexp = /\/menu/;
 
     async execute(msg: Message): Promise<void> {
         const chatId = msg.chat.id;
-        const fromId = msg.from.id;
-        const state = await getUserState(fromId);
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
-        const replyMarkup = generateMenuMarkup(fromId, state);
-
-        try {
-            await bot.sendMessage(chatId, "Главное меню", {reply_markup: replyMarkup});
-        } catch (e) {
-            console.error(e);
-            await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup}).catch(ignore);
-        }
+        const cancelButton: InlineKeyboardButton = {text: "❌ Отменить", callback_data: new Menu().data};
+        const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
+        const waitMessage = await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
+        await callbackCommands.find(e => e instanceof Menu).execute(buildSimpleQuery(waitMessage, null, null, msg.from));
     }
 }
