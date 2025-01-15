@@ -2,7 +2,7 @@ import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram
 import {ChatCommand} from "../base/chat-command";
 import {Menu} from "../callback_command/menu";
 import {bot, callbackCommands} from "../index";
-import {buildSimpleQuery} from "../util/utils";
+import {buildSimpleQuery, ignore} from "../util/utils";
 import {PickServers} from "../callback_command/pick-servers";
 
 export class TextPickServers extends ChatCommand {
@@ -12,7 +12,14 @@ export class TextPickServers extends ChatCommand {
         const chatId = msg.chat.id;
         const cancelButton: InlineKeyboardButton = {text: "❌ Отменить", callback_data: new Menu().data};
         const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
-        const waitMessage = await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
-        await callbackCommands.find(e => e instanceof PickServers).execute(buildSimpleQuery(waitMessage));
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
+
+        try {
+            const waitMessage = await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
+            await callbackCommands.find(e => e instanceof PickServers).execute(buildSimpleQuery(waitMessage));
+        } catch (e) {
+            console.error(e);
+            await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup}).catch(ignore);
+        }
     }
 }
