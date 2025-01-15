@@ -6,7 +6,7 @@ import {TokenType} from "../model/token-type";
 import {CallbackCommand} from "../base/callback-command";
 import {Requirements} from "../base/requirements";
 import {Requirement} from "../base/requirement";
-import {CallbackMenu} from "./menu";
+import {Menu} from "./menu";
 
 export class NewToken extends CallbackCommand {
 
@@ -26,7 +26,7 @@ export class NewToken extends CallbackCommand {
         const linkText = `https://t.me/sheltnetbot?start=${generatedToken}`;
         const fullMessage = startText + generatedToken + spaceText + linkText;
 
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
 
         try {
             const isAdded = await Api.addToken(generatedToken, tokenType.valueOf());

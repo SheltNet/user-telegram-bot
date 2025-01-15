@@ -5,9 +5,9 @@ import {ApiResponse, TokenInfo} from "../model/responde-models";
 import {Environment} from "../common/environment";
 import {ChatCommand} from "../base/chat-command";
 import {CallbackCommand} from "../base/callback-command";
-import {InlineKeyboardButton, InlineKeyboardMarkup} from "node-telegram-bot-api";
-import {CallbackKey} from "../callback_command/key";
-import {CallbackPickServers} from "../callback_command/pick-servers";
+import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, User} from "node-telegram-bot-api";
+import {Key} from "../callback_command/key";
+import {PickServers} from "../callback_command/pick-servers";
 import {Register} from "../callback_command/register";
 import {NewToken} from "../callback_command/new-token";
 import {NewAdvancedToken} from "../callback_command/new-advanced-token";
@@ -15,7 +15,7 @@ import {Users} from "../callback_command/users";
 import {Chats} from "../callback_command/chats";
 import {Online} from "../callback_command/online";
 import {Refresh} from "../callback_command/refresh";
-import {CallbackMenu} from "../callback_command/menu";
+import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
 
 export const ignore = () => {
@@ -109,18 +109,18 @@ export function generateMenuMarkup(fromId: number, state: UserState): InlineKeyb
     const inlineKeyboard: InlineKeyboardButton[][] = [];
 
     if (state.valueOf() == UserState.Done.valueOf()) {
-        inlineKeyboard.push([new CallbackKey().asButton(), new Payment().asButton()]);
+        inlineKeyboard.push([new Key().asButton(), new Payment().asButton()]);
     }
 
     if (state.valueOf() == UserState.PickServers.valueOf()) {
-        inlineKeyboard.push([new CallbackPickServers().asButton()]);
+        inlineKeyboard.push([new PickServers().asButton()]);
     }
 
     if (state.valueOf() == UserState.Token.valueOf()) {
         inlineKeyboard.push([new Register().asButton()]);
     }
 
-    inlineKeyboard.push([new Refresh(null, new CallbackMenu().data).asButton()]);
+    inlineKeyboard.push([new Refresh(null, new Menu().data).asButton()]);
 
     if (Environment.ADMIN_IDS.includes(fromId)) {
         inlineKeyboard.push(
@@ -136,4 +136,25 @@ export function generateMenuMarkup(fromId: number, state: UserState): InlineKeyb
     }
 
     return {inline_keyboard: inlineKeyboard};
+}
+
+export function getFlagByLocationIndex(index: number): string {
+    switch (index) {
+        case 1:
+            return "🇩🇪";
+        case 2:
+            return "🇫🇮";
+        default:
+            return "";
+    }
+}
+
+export function buildSimpleQuery(message: Message, data?: string, id?: string, from?: User): CallbackQuery {
+    return {
+        chat_instance: "",
+        from: from,
+        id: id,
+        message: message,
+        data: data
+    };
 }

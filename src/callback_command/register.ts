@@ -3,7 +3,7 @@ import {UserState} from "../model/user-state";
 import {bot} from "../index";
 import {getUserState, ignore} from "../util/utils";
 import {CallbackCommand} from "../base/callback-command";
-import {CallbackMenu} from "./menu";
+import {Menu} from "./menu";
 
 export class Register extends CallbackCommand {
 
@@ -14,7 +14,7 @@ export class Register extends CallbackCommand {
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
         const messageId = query.message.message_id;
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
 
         try {
             const currentState = await getUserState(fromId);

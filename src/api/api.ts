@@ -1,6 +1,13 @@
 import {Environment} from "../common/environment";
 import axios from "axios";
-import {AddClientResponse, ApiResponse, TokenInfo, UpdateUserModel, UserModel} from "../model/responde-models";
+import {
+    AddClientResponse,
+    ApiResponse,
+    ServerModel,
+    TokenInfo,
+    UpdateUserModel,
+    UserModel
+} from "../model/responde-models";
 
 export class Api {
     static async getSub(fromId: number): Promise<string | null> {
@@ -83,6 +90,19 @@ export class Api {
 
             console.log(userResponse);
             return Promise.resolve(userResponse.data.response);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
+
+    static async getServers(): Promise<ServerModel[]> {
+        try {
+            const serversResponse = await axios.get<ApiResponse<ServerModel[]>>(`${Environment.BASE_URL}/servers`,
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+            console.log(serversResponse);
+            return Promise.resolve(serversResponse.data.response);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);

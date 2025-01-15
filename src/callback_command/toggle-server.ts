@@ -1,6 +1,6 @@
 import TelegramBot, {CallbackQuery} from "node-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
-import {CallbackPickServers, servers} from "./pick-servers";
+import {PickServers, servers} from "./pick-servers";
 import {callbackCommands} from "../index";
 
 export class ToggleServer extends CallbackCommand {
@@ -8,33 +8,45 @@ export class ToggleServer extends CallbackCommand {
     text = "";
     data = "/toggle_server";
 
-    showError: boolean = false;
+    showMaxError: boolean = false;
+    showMinError: boolean = false;
 
     async execute(query: CallbackQuery): Promise<void> {
         const server = query.data.split(" ")[1];
-        const pickedServersLength = servers.filter(e => e.picked).length;
-        if (pickedServersLength >= 2 && !servers.filter(e => e.name === server)[0].picked) {
-            this.showError = true;
+        let pickedServersCount = 0;
+        servers.forEach((value) => {
+            if (value.picked) pickedServersCount++;
+        });
+
+        if (pickedServersCount >= 2 && !(servers.get(server)?.picked ?? false)) {
+            this.showMaxError = true;
+        } else if (pickedServersCount === 1 && servers.size === 1) {
+            this.showMinError = true;
         } else {
-            this.showError = false;
+            const current = servers.get(server);
+            servers.set(server, {...current, picked: !current?.picked ?? servers.size === 1});
 
-            const newServers = servers.map(e =>
-                ({...e, picked: e.name === server ? !e.picked : e.picked})
-            );
-            servers.splice(0, servers.length);
-            servers.push(...newServers);
-
-            await callbackCommands.find(e => e instanceof CallbackPickServers).execute(query);
+            await callbackCommands.find(e => e instanceof PickServers).execute(query);
         }
     }
 
     getOptions(query: TelegramBot.CallbackQuery): Partial<TelegramBot.AnswerCallbackQueryOptions> {
-        return !this.showError ? {} :
-            {
+        if (this.showMaxError) {
+            return {
                 show_alert: true,
-                text: "Вы выбрали максимальное количество серверов!",
+                text: "Вы выбрали максимальное количество серверов.",
                 callback_query_id: query.id,
                 cache_time: 0
             };
+        } else if (this.showMinError) {
+            return {
+                show_alert: true,
+                text: "Нельзя не выбрать единственный сервер.",
+                callback_query_id: query.id,
+                cache_time: 0
+            };
+        } else {
+            return {};
+        }
     }
 }

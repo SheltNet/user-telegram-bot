@@ -4,7 +4,7 @@ import {bot} from "../index";
 import {Requirements} from "../base/requirements";
 import {Requirement} from "../base/requirement";
 import {ignore} from "../util/utils";
-import {CallbackMenu} from "../callback_command/menu";
+import {Menu} from "../callback_command/menu";
 
 export class Eval extends ChatCommand {
 
@@ -14,7 +14,7 @@ export class Eval extends ChatCommand {
     async execute(msg: Message, match?: RegExpExecArray): Promise<void> {
         const chatId = msg.chat.id;
         const resp = eval(match[1]);
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
 
         try {
             await bot.sendMessage(chatId, resp);
