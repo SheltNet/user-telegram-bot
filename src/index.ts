@@ -29,6 +29,7 @@ import {TextKey} from "./command/key";
 import {TextPickServers} from "./command/pick-servers";
 import {Payment} from "./callback_command/payment";
 import {DonePickingServers} from "./callback_command/done-picking-servers";
+import {Stats} from "./callback_command/stats";
 
 Environment.load();
 
@@ -44,6 +45,7 @@ export const callbackCommands: CallbackCommand[] = [
     new RefreshServers(),
     new DonePickingServers(),
     new Payment(),
+    new Stats(),
 
     new Users(),
     new Chats(),

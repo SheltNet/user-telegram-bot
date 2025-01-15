@@ -36,3 +36,8 @@ export interface ServerModel {
     subsPort: number;
     subsPath: string;
 }
+
+export interface ClientInfoModel {
+    totalDownloadedBytes: number;
+    totalUploadedBytes: number;
+}

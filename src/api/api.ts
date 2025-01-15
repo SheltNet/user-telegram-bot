@@ -3,6 +3,7 @@ import axios from "axios";
 import {
     AddClientResponse,
     ApiResponse,
+    ClientInfoModel,
     ServerModel,
     TokenInfo,
     UpdateUserModel,
@@ -116,6 +117,19 @@ export class Api {
 
             console.log(usersResponse);
             return Promise.resolve(usersResponse.data.response);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
+
+    static async getUserInfo(token: string): Promise<ClientInfoModel> {
+        try {
+            const infoResponse = await axios.get<ApiResponse<ClientInfoModel>>(`${Environment.BASE_URL}/inbounds/clients/${token}/info`,
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+            console.log(infoResponse);
+            return Promise.resolve(infoResponse.data.response);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);
