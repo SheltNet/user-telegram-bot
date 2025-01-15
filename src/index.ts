@@ -27,6 +27,7 @@ import {Online} from "./callback_command/online";
 import {RefreshServers} from "./callback_command/refresh-servers";
 import {Key} from "./command/key";
 import {PickServers} from "./command/pick-servers";
+import {Payment} from "./callback_command/payment";
 
 Environment.load();
 
@@ -40,6 +41,7 @@ export const callbackCommands: CallbackCommand[] = [
     new CallbackPickServers(),
     new ToggleServer(),
     new RefreshServers(),
+    new Payment(),
 
     new Users(),
     new Chats(),

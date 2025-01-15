@@ -1,0 +1,40 @@
+import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "node-telegram-bot-api";
+import {CallbackCommand} from "../base/callback-command";
+import {bot} from "../index";
+import {ignore} from "../util/utils";
+import {CallbackMenu} from "./menu";
+import {Environment} from "../common/environment";
+
+export class Payment extends CallbackCommand {
+
+    text = "💰 Оплата";
+    data = "/payment";
+
+    async execute(query: CallbackQuery): Promise<void> {
+        const chatId = query.message.chat.id;
+        const messageId = query.message.message_id;
+
+        const homeButton: InlineKeyboardButton = new CallbackMenu().asButton();
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
+
+        const paymentMessage = Environment.PAYMENT_DETAILS;
+
+        try {
+            await bot.editMessageText(paymentMessage,
+                {
+                    chat_id: chatId,
+                    message_id: messageId,
+                    reply_markup: homeMarkup,
+                    parse_mode: "Markdown"
+                });
+        } catch (e) {
+            console.error(e);
+            await bot.editMessageText("Произошла ошибка.",
+                {
+                    chat_id: chatId,
+                    message_id: messageId,
+                    reply_markup: homeMarkup
+                }).catch(ignore);
+        }
+    }
+}

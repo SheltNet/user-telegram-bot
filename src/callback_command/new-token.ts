@@ -14,11 +14,11 @@ export class NewToken extends CallbackCommand {
     data = "/new_token";
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
-    async execute(callback: CallbackQuery): Promise<void> {
-        const chatId = callback.message.chat.id;
-        const messageId = callback.message.message_id;
+    async execute(query: CallbackQuery): Promise<void> {
+        const chatId = query.message.chat.id;
+        const messageId = query.message.message_id;
 
-        const tokenType = callback.data.includes("1") ? TokenType.Advanced : TokenType.Simple;
+        const tokenType = query.data.includes("1") ? TokenType.Advanced : TokenType.Simple;
 
         const startText = `Добавлен новый ${tokenType.toString()} токен: `;
         const generatedToken = generateRandomString(24);
@@ -35,7 +35,7 @@ export class NewToken extends CallbackCommand {
                 return;
             }
 
-            await bot.deleteMessage(chatId, callback.message.message_id);
+            await bot.deleteMessage(chatId, query.message.message_id);
             await bot.sendMessage(chatId, fullMessage,
                 {
                     reply_markup: homeMarkup,

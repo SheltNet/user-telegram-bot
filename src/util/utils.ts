@@ -16,6 +16,7 @@ import {Chats} from "../callback_command/chats";
 import {Online} from "../callback_command/online";
 import {Refresh} from "../callback_command/refresh";
 import {CallbackMenu} from "../callback_command/menu";
+import {Payment} from "../callback_command/payment";
 
 export const ignore = () => {
 };
@@ -108,7 +109,7 @@ export function generateMenuMarkup(fromId: number, state: UserState): InlineKeyb
     const inlineKeyboard: InlineKeyboardButton[][] = [];
 
     if (state.valueOf() == UserState.Done.valueOf()) {
-        inlineKeyboard.push([new CallbackKey().asButton()]);
+        inlineKeyboard.push([new CallbackKey().asButton(), new Payment().asButton()]);
     }
 
     if (state.valueOf() == UserState.PickServers.valueOf()) {
