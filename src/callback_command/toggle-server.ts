@@ -24,7 +24,7 @@ export class ToggleServer extends CallbackCommand {
             this.showMinError = true;
         } else {
             const current = servers.get(server);
-            servers.set(server, {...current, picked: !current?.picked ?? servers.size === 1});
+            servers.set(server, {...current, picked: !current?.picked});
 
             await callbackCommands.find(e => e instanceof PickServers).execute(query);
         }
