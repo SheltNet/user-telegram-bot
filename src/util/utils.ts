@@ -3,7 +3,22 @@ import {Api} from "../api/api";
 import axios from "axios";
 import {ApiResponse, TokenInfo} from "../model/responde-models";
 import {Environment} from "../common/environment";
-import {ChatCommand} from "../model/chat-command";
+import {ChatCommand} from "../base/chat-command";
+import {CallbackCommand} from "../base/callback-command";
+import {InlineKeyboardButton, InlineKeyboardMarkup} from "node-telegram-bot-api";
+import {CallbackKey} from "../callback_command/key";
+import {CallbackPickServers} from "../callback_command/pick-servers";
+import {Register} from "../callback_command/register";
+import {NewToken} from "../callback_command/new-token";
+import {NewAdvancedToken} from "../callback_command/new-advanced-token";
+import {Users} from "../callback_command/users";
+import {Chats} from "../callback_command/chats";
+import {Online} from "../callback_command/online";
+import {Refresh} from "../callback_command/refresh";
+import {CallbackMenu} from "../callback_command/menu";
+
+export const ignore = () => {
+};
 
 export function generateRandomString(length?: number, charSet?: string): string {
     if (!length) return "";
@@ -70,12 +85,54 @@ export async function checkToken(fromId: number, token: string): Promise<TokenIn
     }
 }
 
-export function searchCommand(commands: ChatCommand[], text: string): ChatCommand | null {
+export function searchChatCommand(commands: ChatCommand[], text: string): ChatCommand | null {
     for (let i = 0; i < commands.length; i++) {
         const command = commands[i];
-        if (!command.regexp) continue;
         if (command.regexp.test(text)) {
             return command;
         }
     }
+}
+
+export function searchCallbackCommand(commands: CallbackCommand[], data: string): CallbackCommand | null {
+    for (let i = 0; i < commands.length; i++) {
+        const command = commands[i];
+        if (!command.data) continue;
+        if (data.startsWith(command.data)) {
+            return command;
+        }
+    }
+}
+
+export function generateMenuMarkup(fromId: number, state: UserState): InlineKeyboardMarkup {
+    const inlineKeyboard: InlineKeyboardButton[][] = [];
+
+    if (state.valueOf() == UserState.Done.valueOf()) {
+        inlineKeyboard.push([new CallbackKey().asButton()]);
+    }
+
+    if (state.valueOf() == UserState.PickServers.valueOf()) {
+        inlineKeyboard.push([new CallbackPickServers().asButton()]);
+    }
+
+    if (state.valueOf() == UserState.Token.valueOf()) {
+        inlineKeyboard.push([new Register().asButton()]);
+    }
+
+    inlineKeyboard.push([new Refresh(null, new CallbackMenu().data).asButton()]);
+
+    if (Environment.ADMIN_IDS.includes(fromId)) {
+        inlineKeyboard.push(
+            [{text: "______________________________", callback_data: "..."}],
+            [new NewToken().asButton()],
+            [new NewAdvancedToken().asButton()],
+            [
+                new Users().asButton(),
+                new Chats().asButton(),
+                new Online().asButton()
+            ],
+        );
+    }
+
+    return {inline_keyboard: inlineKeyboard};
 }

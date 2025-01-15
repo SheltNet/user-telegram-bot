@@ -1,128 +1,57 @@
-import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
-import {ChatCommand} from "../model/chat-command";
-import {generateRandomString, getUserState} from "../util/utils";
+import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
+import {ChatCommand} from "../base/chat-command";
+import {CallbackMenu} from "../callback_command/menu";
+import {getUserState, ignore} from "../util/utils";
 import {UserState} from "../model/user-state";
+import {bot} from "../index";
+import {Register} from "../callback_command/register";
 import {Api} from "../api/api";
+import {Refresh} from "../callback_command/refresh";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
-import {bot} from "../index";
-import {Environment} from "../common/environment";
-import * as fs from "node:fs";
+import {CallbackKey} from "../callback_command/key";
 
 export class Key extends ChatCommand {
     regexp = /\/key/;
 
-    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
-        const chatId = msg ? msg.chat.id : callback.message.chat.id;
-        const fromId = msg ? msg.from.id : callback.from.id;
+    async execute(msg: Message): Promise<void> {
+        const chatId = msg.chat.id;
+        const fromId = msg.from.id;
 
-        const currentState = await getUserState(fromId);
-        if (currentState.valueOf() < UserState.Registered.valueOf()) {
-            await bot.sendMessage(chatId, "Сначала завершите регистрацию.",
-                {
-                    reply_markup: {
-                        inline_keyboard: [[{text: "🔐 Регистрация", callback_data: "/register"}]]
-                    }
-                });
-            return;
-        }
+        const callbackMenu = new CallbackMenu();
 
-        const cancelMarkup: InlineKeyboardMarkup = {
-            inline_keyboard: [[{text: "❌ Отменить", callback_data: "/menu"}]]
-        };
-
-        if (callback) {
-            await bot.editMessageText("Секунду...",
-                {
-                    chat_id: chatId,
-                    message_id: callback.message.message_id,
-                    reply_markup: cancelMarkup
-                }
-            );
-        }
-
-        const waitMessage = callback ? callback.message :
-            await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
-
-        const homeButton: InlineKeyboardButton = {text: "🏠 Главная", callback_data: "/menu"};
-        const retryButton: InlineKeyboardButton = {text: "🔁 Обновить", callback_data: "/key"};
-
-        const homeMarkup: InlineKeyboardMarkup = {
-            inline_keyboard: [[homeButton]]
-        };
-
-        let sub: string;
+        const cancelButton: InlineKeyboardButton = {text: "❌ Отменить", callback_data: callbackMenu.data};
+        const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
+        const homeButton: InlineKeyboardButton = callbackMenu.asButton();
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         try {
-            sub = await Api.getSub(fromId);
-        } catch (e) {
-            await bot.editMessageText("Что-то пошло не так. Попробуйте позже.",
-                {
-                    chat_id: chatId,
-                    message_id: waitMessage.message_id,
-                    reply_markup: {
-                        inline_keyboard: [[homeButton, retryButton]]
-                    }
-                });
-            return;
-        }
-
-        if (!sub) {
-            await bot.editMessageText("У Вас пока что нет ключа.",
-                {
-                    chat_id: chatId,
-                    message_id: waitMessage.message_id,
-                    reply_markup: {
-                        inline_keyboard: [[homeButton, retryButton]]
-                    }
-                });
-            return;
-        }
-
-        const startText = "Ваш ключ: ";
-        const fullMessage = `${startText}${sub}`;
-
-        const canvas = createCanvas(100, 100);
-        await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
-
-        if (callback) {
-            const randomName = generateRandomString(36);
-            const imagesFolderPath = `${Environment.DATA_PATH}/images`;
-            const imagePath = `${imagesFolderPath}/${randomName}.png`;
-
-            if (!fs.existsSync(imagesFolderPath)) {
-                fs.mkdirSync(imagesFolderPath);
+            const currentState = await getUserState(fromId);
+            if (currentState.valueOf() < UserState.Registered.valueOf()) {
+                await bot.sendMessage(chatId, "Сначала завершите регистрацию.",
+                    {reply_markup: {inline_keyboard: [[new Register().asButton()]]}});
+                return;
             }
 
-            if (fs.existsSync(imagePath)) {
-                fs.rmSync(imagePath);
+            const waitMessage = await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
+
+            const sub = await Api.getSub(fromId);
+            if (!sub) {
+                await bot.editMessageText("У Вас пока что нет ключа.",
+                    {
+                        chat_id: chatId,
+                        message_id: waitMessage.message_id,
+                        reply_markup: {inline_keyboard: [[homeButton, new Refresh(null, new CallbackKey().data).asButton()]]}
+                    });
+                return;
             }
 
-            fs.writeFileSync(imagePath, canvas.toBuffer());
+            const startText = "Ваш ключ: ";
+            const fullMessage = `${startText}${sub}`;
 
-            await bot.editMessageMedia(
-                {
-                    type: "photo",
-                    media: `attach://${imagePath}`,
-                    has_spoiler: true,
-                    caption: fullMessage,
-                    caption_entities: [
-                        {
-                            type: "code",
-                            offset: startText.length,
-                            length: sub.length,
-                        }
-                    ],
-                },
-                {
-                    reply_markup: homeMarkup,
-                    chat_id: chatId,
-                    message_id: waitMessage.message_id
-                }
-            );
+            const canvas = createCanvas(100, 100);
+            await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
-            fs.rmSync(imagePath);
-        } else {
             await bot.deleteMessage(chatId, waitMessage.message_id);
             const message = await bot.sendPhoto(
                 chatId,
@@ -151,6 +80,9 @@ export class Key extends ChatCommand {
                     reply_markup: homeMarkup
                 }
             );
+        } catch (e) {
+            console.error(e);
+            await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup}).catch(ignore);
         }
     }
 }
