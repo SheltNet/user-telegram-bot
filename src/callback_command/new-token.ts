@@ -20,10 +20,12 @@ export class NewToken extends CallbackCommand {
 
         const tokenType = query.data.includes("1") ? TokenType.Advanced : TokenType.Simple;
 
+        const currentBot = await bot.getMe();
+
         const startText = `Добавлен новый ${tokenType.toString()} токен: `;
         const generatedToken = generateRandomString(24);
         const spaceText = "\n";
-        const linkText = `https://t.me/sheltnetbot?start=${generatedToken}`;
+        const linkText = `https://t.me/${currentBot.username}?start=${generatedToken}`;
         const fullMessage = startText + generatedToken + spaceText + linkText;
 
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
