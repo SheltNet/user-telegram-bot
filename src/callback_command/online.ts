@@ -73,7 +73,7 @@ export class Online extends CallbackCommand {
                     chat_id: chatId,
                     message_id: messageId,
                     reply_markup: replyMarkup
-                });
+                }).catch(ignore);
         } catch (e) {
             console.error(e);
             await bot.editMessageText("Произошла ошибка",
