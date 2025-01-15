@@ -10,10 +10,10 @@ export class Register extends CallbackCommand {
     text = "🔐 Регистрация";
     data = "/register";
 
-    async execute(callback: CallbackQuery): Promise<void> {
-        const chatId = callback.message.chat.id;
-        const fromId = callback.from.id;
-        const messageId = callback.message.message_id;
+    async execute(query: CallbackQuery): Promise<void> {
+        const chatId = query.message.chat.id;
+        const fromId = query.from.id;
+        const messageId = query.message.message_id;
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
 
         try {
@@ -27,7 +27,7 @@ export class Register extends CallbackCommand {
                 "Для регистрации отправьте мне свой код доступа.",
                 {
                     chat_id: chatId,
-                    message_id: callback.message.message_id,
+                    message_id: query.message.message_id,
                     reply_markup: homeMarkup
                 }
             );

@@ -15,9 +15,9 @@ export class Online extends CallbackCommand {
     data = "/online";
     requirements = Requirements.Build(Requirement.BOT_ADMIN);
 
-    async execute(callback: CallbackQuery): Promise<void> {
-        const chatId = callback.message.chat.id;
-        const messageId = callback.message.message_id;
+    async execute(query: CallbackQuery): Promise<void> {
+        const chatId = query.message.chat.id;
+        const messageId = query.message.message_id;
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
         const replyMarkup: InlineKeyboardMarkup = {
             inline_keyboard: [

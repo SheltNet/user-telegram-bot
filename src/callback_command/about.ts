@@ -8,8 +8,8 @@ export class About extends CallbackCommand {
     text = "About";
     data = "/about";
 
-    async execute(callback: CallbackQuery) {
-        const chatId = callback.message.chat.id;
+    async execute(query: CallbackQuery) {
+        const chatId = query.message.chat.id;
         await bot.sendMessage(chatId, "Заглушка для информации о сервисе.").catch(ignore);
     }
 }

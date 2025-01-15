@@ -17,9 +17,9 @@ export class CallbackKey extends CallbackCommand {
     text = "🔑 Ключ";
     data = "/key";
 
-    async execute(callback: CallbackQuery): Promise<void> {
-        const chatId = callback.message.chat.id;
-        const fromId = callback.from.id;
+    async execute(query: CallbackQuery): Promise<void> {
+        const chatId = query.message.chat.id;
+        const fromId = query.from.id;
 
         const callbackMenu = new CallbackMenu();
 
@@ -34,7 +34,7 @@ export class CallbackKey extends CallbackCommand {
                 await bot.editMessageText("Сначала завершите регистрацию.",
                     {
                         chat_id: chatId,
-                        message_id: callback.message.message_id,
+                        message_id: query.message.message_id,
                         reply_markup: {inline_keyboard: [[new Register().asButton()]]}
                     });
                 return;
@@ -43,7 +43,7 @@ export class CallbackKey extends CallbackCommand {
             await bot.editMessageText("Секунду...",
                 {
                     chat_id: chatId,
-                    message_id: callback.message.message_id,
+                    message_id: query.message.message_id,
                     reply_markup: cancelMarkup
                 }
             );
@@ -53,7 +53,7 @@ export class CallbackKey extends CallbackCommand {
                 await bot.editMessageText("У Вас пока что нет ключа.",
                     {
                         chat_id: chatId,
-                        message_id: callback.message.message_id,
+                        message_id: query.message.message_id,
                         reply_markup: {inline_keyboard: [[homeButton, new Refresh(null, this.data).asButton()]]}
                     });
                 return;
@@ -65,7 +65,7 @@ export class CallbackKey extends CallbackCommand {
             const canvas = createCanvas(100, 100);
             await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
-            if (callback) {
+            if (query) {
                 const randomName = generateRandomString(36);
                 const imagesFolderPath = `${Environment.DATA_PATH}/images`;
                 const imagePath = `${imagesFolderPath}/${randomName}.png`;
@@ -97,13 +97,13 @@ export class CallbackKey extends CallbackCommand {
                     {
                         reply_markup: homeMarkup,
                         chat_id: chatId,
-                        message_id: callback.message.message_id
+                        message_id: query.message.message_id
                     }
                 );
 
                 fs.rmSync(imagePath);
             } else {
-                await bot.deleteMessage(chatId, callback.message.message_id);
+                await bot.deleteMessage(chatId, query.message.message_id);
                 const message = await bot.sendPhoto(
                     chatId,
                     canvas.toBuffer(),
@@ -137,7 +137,7 @@ export class CallbackKey extends CallbackCommand {
             await bot.editMessageText("Произошла ошибка.",
                 {
                     chat_id: chatId,
-                    message_id: callback.message.message_id,
+                    message_id: query.message.message_id,
                     reply_markup: homeMarkup
                 }).catch(ignore);
         }
