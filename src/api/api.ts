@@ -1,6 +1,6 @@
 import {Environment} from "../common/environment";
 import axios from "axios";
-import {AddClientResponse, ApiResponse, UpdateUserModel, UserModel} from "../model/responde-models";
+import {AddClientResponse, ApiResponse, TokenInfo, UpdateUserModel, UserModel} from "../model/responde-models";
 
 export class Api {
     static async getSub(fromId: number): Promise<string | null> {
@@ -96,6 +96,43 @@ export class Api {
 
             console.log(usersResponse);
             return Promise.resolve(usersResponse.data.response);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
+
+    static async getOnlineUsers(): Promise<UserModel[]> {
+        try {
+            const onlineResponse = await axios.post<ApiResponse<string[]>>(`${Environment.BASE_URL}/inbounds/online`,
+                {"serverId": Environment.POPULAR_SERVER_ID},
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+            const tokens = onlineResponse.data.response;
+            if (tokens.length === 0) {
+                return Promise.resolve([]);
+            }
+
+            const users: UserModel[] = [];
+            const promises: Promise<void>[] = [];
+            tokens.forEach(token => {
+                promises.push(
+                    axios.get<ApiResponse<TokenInfo>>(`${Environment.BASE_URL}/tokens/${token}/info`,
+                        {headers: {"X-API-KEY": Environment.API_KEY}})
+                        .then((response) => response.data.response)
+                        .then(r => {
+                            users.push({
+                                id: "",
+                                token: token,
+                                state: 50,
+                                telegramId: r.telegramUserId
+                            });
+                        })
+                );
+            });
+
+            await Promise.all(promises);
+            return Promise.resolve(users);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);

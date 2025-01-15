@@ -1,34 +1,25 @@
-import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
-import {ChatCommand} from "../model/chat-command";
+import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
+import {ChatCommand} from "../base/chat-command";
+import {CallbackMenu} from "../callback_command/menu";
+import {Refresh} from "../callback_command/refresh";
+import {RefreshServers} from "../callback_command/refresh-servers";
+import {ToggleServer} from "../callback_command/toggle-server";
 import {bot} from "../index";
-
-export const servers = [
-    {name: "deu1", flag: "🇩🇪", picked: false},
-    {name: "fin1", flag: "🇫🇮", picked: false},
-    {name: "tur1", flag: "🇹🇷", picked: false},
-    {name: "arg1", flag: "🇦🇷", picked: false},
-    {name: "rus1", flag: "🇷🇺", picked: false},
-];
+import {ignore} from "../util/utils";
+import {servers} from "../callback_command/pick-servers";
 
 export class PickServers extends ChatCommand {
-    regexp = null;
+    regexp = /\/pickservers/;
 
-    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
-        const chatId = msg ? msg.chat.id : callback.message.chat.id;
-        const messageId = msg ? msg.message_id : callback.message.message_id;
+    async execute(msg: Message): Promise<void> {
+        const chatId = msg.chat.id;
 
         const topPartMarkup: InlineKeyboardButton[] = [
-            {
-                text: "🏠 Главная",
-                callback_data: "/menu"
-            },
-            {
-                text: "🔁 Обновить",
-                callback_data: "/refreshservers"
-            },
+            new CallbackMenu().asButton(),
+            new Refresh(null, new RefreshServers().data).asButton(),
             {
                 text: "📍 Ближайший",
-                callback_data: "/pickclosest"
+                callback_data: "/pick_closest"
             }
         ];
 
@@ -37,7 +28,7 @@ export class PickServers extends ChatCommand {
             markupServers.push(
                 {
                     text: `${e.name} ${e.flag} ${e.picked ? "✅" : ""}`,
-                    callback_data: `/toggle_server_${e.name}`
+                    callback_data: `${new ToggleServer().data} ${e.name}`
                 }
             );
         });
@@ -47,17 +38,17 @@ export class PickServers extends ChatCommand {
         fullArray.push([markupServers[0], markupServers[1]]);
         fullArray.push([markupServers[2], markupServers[3], markupServers[4]]);
 
-        fullArray.push([{text: "☑️ Закончить", callback_data: "/donepicking"}]);
+        fullArray.push([{text: "☑️ Закончить", callback_data: "/done_picking"}]);
 
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new CallbackMenu().asButton()]]};
         const fullMarkup: InlineKeyboardMarkup = {inline_keyboard: fullArray};
         const text = "Выберите подходящие Вам серверы";
 
-        await bot.editMessageText(text,
-            {
-                chat_id: chatId,
-                message_id: messageId,
-                reply_markup: fullMarkup
-            }
-        ).catch(console.error);
+        try {
+            await bot.sendMessage(chatId, text, {reply_markup: fullMarkup});
+        } catch (e) {
+            console.error(e);
+            await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup}).catch(ignore);
+        }
     }
 }

@@ -1,18 +1,22 @@
-import {CallbackQuery, Message} from "node-telegram-bot-api";
-import {ChatCommand} from "../model/chat-command";
+import {Message} from "node-telegram-bot-api";
+import {ChatCommand} from "../base/chat-command";
 import {getUserState} from "../util/utils";
 import {UserState} from "../model/user-state";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
 import {bot} from "../index";
+import {Requirements} from "../base/requirements";
+import {Requirement} from "../base/requirement";
 
 export class Config extends ChatCommand {
-    regexp = /\/config/;
 
-    async execute(msg?: Message, callback?: CallbackQuery): Promise<void> {
-        const chatId = msg ? msg.chat.id : callback.message.chat.id;
-        const fromId = msg ? msg.from.id : callback.from.id;
+    regexp = /\/config/;
+    requirements = Requirements.Build(Requirement.BOT_ADMIN);
+
+    async execute(msg: Message): Promise<void> {
+        const chatId = msg.chat.id;
+        const fromId = msg.from.id;
 
         const currentState = await getUserState(fromId);
         if (currentState.valueOf() < UserState.Registered.valueOf()) {
