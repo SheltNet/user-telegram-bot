@@ -18,7 +18,7 @@ export class Stats extends CallbackCommand {
 
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
-        const fullMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton, new Refresh(null, this.data).asButton()]]};
+        const fullMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton, Refresh.withData(this.data).asButton()]]};
 
         try {
             const user = await Api.getUser(fromId);

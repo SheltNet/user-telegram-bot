@@ -12,6 +12,10 @@ export class Refresh extends CallbackCommand {
         this.data = data ?? this.data;
     }
 
+    static withData(data?: string): Refresh {
+        return new Refresh(null, data);
+    }
+
     async execute(): Promise<void> {
         return Promise.resolve();
     }

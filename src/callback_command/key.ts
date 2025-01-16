@@ -11,6 +11,7 @@ import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
 import {Refresh} from "./refresh";
 import {Register} from "./register";
+import {Cancel} from "./cancel";
 
 export class Key extends CallbackCommand {
 
@@ -23,7 +24,7 @@ export class Key extends CallbackCommand {
 
         const callbackMenu = new Menu();
 
-        const cancelButton: InlineKeyboardButton = {text: "❌ Отменить", callback_data: callbackMenu.data};
+        const cancelButton: InlineKeyboardButton = Cancel.withData(callbackMenu.data);
         const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
         const homeButton: InlineKeyboardButton = callbackMenu.asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
@@ -54,7 +55,7 @@ export class Key extends CallbackCommand {
                     {
                         chat_id: chatId,
                         message_id: query.message.message_id,
-                        reply_markup: {inline_keyboard: [[homeButton, new Refresh(null, this.data).asButton()]]}
+                        reply_markup: {inline_keyboard: [[homeButton, Refresh.withData(this.data).asButton()]]}
                     });
                 return;
             }

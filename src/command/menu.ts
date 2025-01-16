@@ -3,15 +3,18 @@ import {ChatCommand} from "../base/chat-command";
 import {buildSimpleQuery, ignore} from "../util/utils";
 import {bot, callbackCommands} from "../index";
 import {Menu} from "../callback_command/menu";
+import {Cancel} from "../callback_command/cancel";
 
 export class TextMenu extends ChatCommand {
     regexp = /\/menu/;
 
     async execute(msg: Message): Promise<void> {
         const chatId = msg.chat.id;
-        const cancelButton: InlineKeyboardButton = {text: "❌ Отменить", callback_data: new Menu().data};
+
+        const menu = new Menu();
+        const cancelButton: InlineKeyboardButton = Cancel.withData(menu.data);
         const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
+        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[menu.asButton()]]};
 
         try {
             const waitMessage = await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
