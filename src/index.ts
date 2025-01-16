@@ -5,16 +5,11 @@ import {Environment} from "./common/environment";
 import * as fs from "node:fs";
 import {checkToken, getUserState, ignore, searchCallbackCommand, searchChatCommand, setUserState} from "./util/utils";
 import {ChatCommand} from "./base/chat-command";
-import {Eval} from "./command/eval";
 import {Api} from "./api/api";
 import {Register} from "./callback_command/register";
 import {Start} from "./command/start";
 import {Key} from "./callback_command/key";
-import {Config} from "./command/config";
 import {TextMenu} from "./command/menu";
-import {Users} from "./callback_command/users";
-import {Chats} from "./callback_command/chats";
-import {NewToken} from "./callback_command/new-token";
 import {About} from "./callback_command/about";
 import {PickServers} from "./callback_command/pick-servers";
 import {TokenType} from "./model/token-type";
@@ -22,8 +17,6 @@ import {CallbackCommand} from "./base/callback-command";
 import {Refresh} from "./callback_command/refresh";
 import {ToggleServer} from "./callback_command/toggle-server";
 import {Menu} from "./callback_command/menu";
-import {NewAdvancedToken} from "./callback_command/new-advanced-token";
-import {Online} from "./callback_command/online";
 import {RefreshServers} from "./callback_command/refresh-servers";
 import {TextKey} from "./command/key";
 import {TextPickServers} from "./command/pick-servers";
@@ -45,22 +38,13 @@ export const callbackCommands: CallbackCommand[] = [
     new RefreshServers(),
     new DonePickingServers(),
     new Payment(),
-    new Stats(),
-
-    new Users(),
-    new Chats(),
-    new NewToken(),
-    new NewAdvancedToken(),
-    new Online()
+    new Stats()
 ];
 export const chatCommands: ChatCommand[] = [
     new Start(),
     new TextMenu(),
     new TextKey(),
-    new TextPickServers(),
-
-    new Config(),
-    new Eval(),
+    new TextPickServers()
 ];
 
 const dataFile = Environment.DATA_PATH;

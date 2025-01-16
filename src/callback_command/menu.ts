@@ -13,7 +13,7 @@ export class Menu extends CallbackCommand {
         const fromId = query.from.id;
         const state = await getUserState(fromId);
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
-        const replyMarkup = generateMenuMarkup(fromId, state);
+        const replyMarkup = generateMenuMarkup(state);
 
         try {
             if ("text" in query.message) {
