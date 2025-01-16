@@ -36,7 +36,7 @@ export class PickServers extends CallbackCommand {
 
         const topPartMarkup: InlineKeyboardButton[] = [
             new Menu().asButton(),
-            new Refresh(null, new RefreshServers().data).asButton(),
+            Refresh.withData(new RefreshServers().data).asButton(),
             {
                 text: "📍 Ближайший",
                 callback_data: "/pick_closest"

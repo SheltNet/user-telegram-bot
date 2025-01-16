@@ -7,7 +7,7 @@ export class DonePickingServers extends CallbackCommand {
     text = "☑️ Закончить";
     data = "/done_picking";
 
-    async execute(query: CallbackQuery): Promise<void> {
+    async execute(): Promise<void> {
         return Promise.resolve();
     }
 

@@ -117,7 +117,7 @@ export function generateMenuMarkup(state: UserState): InlineKeyboardMarkup {
         inlineKeyboard.push([new Register().asButton()]);
     }
 
-    inlineKeyboard.push([new Refresh(null, new Menu().data).asButton()]);
+    inlineKeyboard.push([Refresh.withData(new Menu().data).asButton()]);
 
     return {inline_keyboard: inlineKeyboard};
 }
