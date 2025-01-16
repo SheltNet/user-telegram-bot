@@ -9,11 +9,6 @@ import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, User
 import {Key} from "../callback_command/key";
 import {PickServers} from "../callback_command/pick-servers";
 import {Register} from "../callback_command/register";
-import {NewToken} from "../callback_command/new-token";
-import {NewAdvancedToken} from "../callback_command/new-advanced-token";
-import {Users} from "../callback_command/users";
-import {Chats} from "../callback_command/chats";
-import {Online} from "../callback_command/online";
 import {Refresh} from "../callback_command/refresh";
 import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
@@ -106,7 +101,7 @@ export function searchCallbackCommand(commands: CallbackCommand[], data: string)
     }
 }
 
-export function generateMenuMarkup(fromId: number, state: UserState): InlineKeyboardMarkup {
+export function generateMenuMarkup(state: UserState): InlineKeyboardMarkup {
     const inlineKeyboard: InlineKeyboardButton[][] = [];
 
     if (state.valueOf() == UserState.Done.valueOf()) {
@@ -123,19 +118,6 @@ export function generateMenuMarkup(fromId: number, state: UserState): InlineKeyb
     }
 
     inlineKeyboard.push([new Refresh(null, new Menu().data).asButton()]);
-
-    if (Environment.ADMIN_IDS.includes(fromId)) {
-        inlineKeyboard.push(
-            [{text: "______________________________", callback_data: "..."}],
-            [new NewToken().asButton()],
-            [new NewAdvancedToken().asButton()],
-            [
-                new Users().asButton(),
-                new Chats().asButton(),
-                new Online().asButton()
-            ],
-        );
-    }
 
     return {inline_keyboard: inlineKeyboard};
 }
