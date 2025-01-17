@@ -13,7 +13,7 @@ export class TextKey extends ChatCommand {
         const chatId = msg.chat.id;
 
         const menu = new Menu();
-        const cancelButton: InlineKeyboardButton = Cancel.withData(menu.data);
+        const cancelButton: InlineKeyboardButton = Cancel.withData(menu.data).asButton();
         const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[menu.asButton()]]};
 
