@@ -25,7 +25,7 @@ export class Menu extends CallbackCommand {
                     }
                 ).catch(ignore);
             } else {
-                await bot.deleteMessage(chatId, query.message.message_id);
+                await bot.deleteMessage(chatId, query.message.message_id).catch(ignore);
                 await bot.sendMessage(chatId, "Главное меню", {reply_markup: replyMarkup});
             }
         } catch (e) {
