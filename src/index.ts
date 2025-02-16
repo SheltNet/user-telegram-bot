@@ -23,6 +23,9 @@ import {TextPickServers} from "./command/pick-servers";
 import {Payment} from "./callback_command/payment";
 import {DonePickingServers} from "./callback_command/done-picking-servers";
 import {Stats} from "./callback_command/stats";
+import WebSocket from "ws";
+import {SocketEventMessage} from "./model/socket-message";
+import {EventKind} from "./model/event-kind";
 
 Environment.load();
 
@@ -52,6 +55,25 @@ if (!fs.existsSync(dataFile)) {
     fs.mkdirSync(dataFile);
 }
 
+const wsHost = Environment.BASE_URL.replace("https://", "");
+const ws = new WebSocket(`wss://${wsHost}/ws`);
+
+ws.on("error", async (e) => {
+    console.error("WebSocket Error: %s", e);
+});
+
+ws.on("open", async () => {
+    console.log(`WebSocket Connected on address ${wsHost}`);
+});
+
+ws.on("message", async (msg) => {
+    console.log("WebSocket received message: %s", msg);
+
+    if (msg instanceof Buffer) {
+        await handleWebSocketMessage(msg);
+    }
+});
+
 bot.on("message", async (msg) => {
     if (Environment.LOG_NEW_MESSAGES) {
         console.log(msg);
@@ -70,6 +92,11 @@ bot.on("text", async (msg) => {
     const chatId = msg.chat.id;
     const fromId = msg.from.id;
     const text = msg.text;
+
+    if (text.startsWith("/ws")) {
+        ws.send(text.split("/ws")[1].trim());
+        return;
+    }
 
     if (await findAndExecuteChatCommand(msg)) {
         return;
@@ -162,4 +189,24 @@ async function findAndExecuteCallbackCommand(query: CallbackQuery): Promise<void
 
     await command.execute(query);
     await command.answerCallbackQuery(query);
+}
+
+async function handleWebSocketMessage(rawMessage: Buffer) {
+    try {
+        const socketMessage: SocketEventMessage = JSON.parse(rawMessage.toString());
+
+        switch (socketMessage.kind) {
+            case EventKind.Test:
+                break;
+            case EventKind.PaymentNotification:
+                const event = socketMessage.event;
+                const message = `💸 Необходимо произвести оплату ${event.days === 0 ? "сегодня" : `через ${event.days} дней`}.`;
+                await bot.sendMessage(event.userId, message).catch(ignore); // TODO: don't ignore
+                break;
+            case EventKind.Technical:
+                break;
+        }
+    } catch (e) {
+        console.error(e);
+    }
 }

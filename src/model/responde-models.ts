@@ -9,6 +9,7 @@ export interface UserModel {
     telegramId: number;
     token: string;
     state: number;
+    paymentDay: number;
 }
 
 export interface UpdateUserModel {
