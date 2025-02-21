@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import TelegramBot, {CallbackQuery, InlineKeyboardButton} from "node-telegram-bot-api";
+import {CallbackQuery, InlineKeyboardButton} from "typescript-telegram-bot-api";
 import {Requirements} from "./requirements";
 import {bot} from "../index";
 
@@ -12,13 +12,17 @@ export abstract class CallbackCommand {
     abstract execute(query: CallbackQuery): Promise<void>;
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    protected getOptions(query: CallbackQuery): Partial<TelegramBot.AnswerCallbackQueryOptions> {
-        return {};
+    afterExecute(query: CallbackQuery): Promise<void> {
+        return Promise.resolve();
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    protected getOptions(query: CallbackQuery): AnswerCallbackQueryOptions {
+        return {callback_query_id: query.id};
     }
 
     async answerCallbackQuery(query: CallbackQuery): Promise<void> {
-        bot.answerCallbackQuery(query.id, this.getOptions(query))
-            .catch(console.error);
+        bot.answerCallbackQuery(this.getOptions(query)).catch(console.error);
     }
 
     asButton(): InlineKeyboardButton {
@@ -27,4 +31,12 @@ export abstract class CallbackCommand {
             callback_data: this.data
         };
     }
+}
+
+export interface AnswerCallbackQueryOptions {
+    callback_query_id: string;
+    text?: string;
+    show_alert?: boolean;
+    url?: string;
+    cache_time?: number;
 }

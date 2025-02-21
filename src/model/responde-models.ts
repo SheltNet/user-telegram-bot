@@ -10,11 +10,13 @@ export interface UserModel {
     token: string;
     state: number;
     paymentDay: number;
+    notifyDays: string;
 }
 
 export interface UpdateUserModel {
     token?: string;
     state?: number;
+    notifyDays?: string;
 }
 
 export interface TokenInfo {
@@ -39,6 +41,7 @@ export interface ServerModel {
 }
 
 export interface ClientInfoModel {
+    expireTime?: number;
     totalDownloadedBytes: number;
     totalUploadedBytes: number;
 }

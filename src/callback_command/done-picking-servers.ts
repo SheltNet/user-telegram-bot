@@ -1,5 +1,5 @@
-import TelegramBot, {CallbackQuery} from "node-telegram-bot-api";
-import {CallbackCommand} from "../base/callback-command";
+import TelegramBot from "typescript-telegram-bot-api";
+import {AnswerCallbackQueryOptions, CallbackCommand} from "../base/callback-command";
 import {servers} from "./pick-servers";
 
 export class DonePickingServers extends CallbackCommand {
@@ -11,7 +11,7 @@ export class DonePickingServers extends CallbackCommand {
         return Promise.resolve();
     }
 
-    protected getOptions(query: TelegramBot.CallbackQuery): Partial<TelegramBot.AnswerCallbackQueryOptions> {
+    protected getOptions(query: TelegramBot.CallbackQuery): AnswerCallbackQueryOptions {
         const pickedServers: string[] = [];
         servers.forEach((value, key) => {
             if (value.picked) {

@@ -5,14 +5,15 @@ import {ApiResponse, TokenInfo} from "../model/responde-models";
 import {Environment} from "../common/environment";
 import {ChatCommand} from "../base/chat-command";
 import {CallbackCommand} from "../base/callback-command";
-import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, User} from "node-telegram-bot-api";
+import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, User} from "typescript-telegram-bot-api";
 import {Key} from "../callback_command/key";
 import {PickServers} from "../callback_command/pick-servers";
 import {Register} from "../callback_command/register";
 import {Refresh} from "../callback_command/refresh";
 import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
-import {Stats} from "../callback_command/stats";
+import {Info} from "../callback_command/info";
+import {NotificationsSettings} from "../callback_command/notifications-settings";
 
 export const ignore = () => {
 };
@@ -101,12 +102,23 @@ export function searchCallbackCommand(commands: CallbackCommand[], data: string)
     }
 }
 
-export function generateMenuMarkup(state: UserState): InlineKeyboardMarkup {
+export async function generateMenuMarkup(fromId: number): Promise<InlineKeyboardMarkup> {
+    const user = await Api.getUser(fromId);
+    if (!user) {
+        return Promise.resolve(null);
+    }
+
+    const state = user.state;
     const inlineKeyboard: InlineKeyboardButton[][] = [];
 
     if (state.valueOf() == UserState.Done.valueOf()) {
         inlineKeyboard.push([new Key().asButton(), new Payment().asButton()]);
-        inlineKeyboard.push([new Stats().asButton()]);
+
+        if (user.paymentDay > 0) {
+            inlineKeyboard.push([new NotificationsSettings().asButton()]);
+        }
+
+        inlineKeyboard.push([new Info().asButton()]);
     }
 
     if (state.valueOf() == UserState.PickServers.valueOf()) {
@@ -141,4 +153,16 @@ export function buildSimpleQuery(message: Message, data?: string, id?: string, f
         message: message,
         data: data
     };
+}
+
+export function getExpireTimeFull(time: number): string {
+    return new Date(time).toLocaleString("ru-RU", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    });
 }

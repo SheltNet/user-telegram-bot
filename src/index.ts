@@ -1,4 +1,3 @@
-import TelegramBot, {CallbackQuery, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
 import "dotenv/config";
 import {UserState} from "./model/user-state";
 import {Environment} from "./common/environment";
@@ -22,14 +21,20 @@ import {TextKey} from "./command/key";
 import {TextPickServers} from "./command/pick-servers";
 import {Payment} from "./callback_command/payment";
 import {DonePickingServers} from "./callback_command/done-picking-servers";
-import {Stats} from "./callback_command/stats";
-import WebSocket from "ws";
-import {SocketEventMessage} from "./model/socket-message";
-import {EventKind} from "./model/event-kind";
+import {Info} from "./callback_command/info";
+import {WSManager} from "./common/ws-manager";
+import {CallbackQuery, InlineKeyboardMarkup, Message, TelegramBot} from "typescript-telegram-bot-api";
+import {NotificationsSettings} from "./callback_command/notifications-settings";
+import {KeyShow} from "./callback_command/key-show";
+import {ToggleNotificationDay} from "./callback_command/toggle-notification-day";
 
 Environment.load();
 
-export const bot = new TelegramBot(Environment.BOT_TOKEN, {polling: true});
+export const bot = new TelegramBot({botToken: Environment.BOT_TOKEN});
+bot.startPolling().then(() => {
+    console.log("Bot started!");
+});
+
 export const callbackCommands: CallbackCommand[] = [
     new Register(),
     new Refresh(),
@@ -41,7 +46,10 @@ export const callbackCommands: CallbackCommand[] = [
     new RefreshServers(),
     new DonePickingServers(),
     new Payment(),
-    new Stats()
+    new Info(),
+    new NotificationsSettings(),
+    new ToggleNotificationDay(),
+    new KeyShow(),
 ];
 export const chatCommands: ChatCommand[] = [
     new Start(),
@@ -55,24 +63,8 @@ if (!fs.existsSync(dataFile)) {
     fs.mkdirSync(dataFile);
 }
 
-const wsHost = Environment.BASE_URL.replace("https://", "");
-const ws = new WebSocket(`wss://${wsHost}/ws`);
-
-ws.on("error", async (e) => {
-    console.error("WebSocket Error: %s", e);
-});
-
-ws.on("open", async () => {
-    console.log(`WebSocket Connected on address ${wsHost}`);
-});
-
-ws.on("message", async (msg) => {
-    console.log("WebSocket received message: %s", msg);
-
-    if (msg instanceof Buffer) {
-        await handleWebSocketMessage(msg);
-    }
-});
+const wsManager = WSManager.get();
+wsManager.init();
 
 bot.on("message", async (msg) => {
     if (Environment.LOG_NEW_MESSAGES) {
@@ -88,13 +80,13 @@ bot.on("callback_query", async (query) => {
     await findAndExecuteCallbackCommand(query);
 });
 
-bot.on("text", async (msg) => {
+bot.on("message:text", async (msg) => {
     const chatId = msg.chat.id;
     const fromId = msg.from.id;
     const text = msg.text;
 
     if (text.startsWith("/ws")) {
-        ws.send(text.split("/ws")[1].trim());
+        wsManager.send(text.split("/ws")[1].trim());
         return;
     }
 
@@ -113,20 +105,20 @@ bot.on("text", async (msg) => {
             case UserState.Token:
                 const tokenInfo = await checkToken(fromId, token);
                 if (!tokenInfo) {
-                    await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
+                    await bot.sendMessage({chat_id: chatId, text: "Неправильный токен.", reply_markup: homeMarkup});
                     return;
                 }
 
                 const user = await Api.getUser(fromId);
                 if (!user) {
                     if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
+                        await bot.sendMessage({chat_id: chatId, text: "Произошла ошибка.", reply_markup: homeMarkup});
                         return;
                     }
                 }
 
                 await setUserState(fromId, UserState.Registered);
-                const message = await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
+                const message = await bot.sendMessage({chat_id: chatId, text: "Вы успешно зарегистрированы!"});
 
                 if (tokenInfo.type == TokenType.Simple.valueOf()) {
                     const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
@@ -149,7 +141,7 @@ bot.on("text", async (msg) => {
         }
     } catch (e) {
         console.error(e);
-        await bot.sendMessage(chatId, "Произошла ошибка.").catch(ignore);
+        await bot.sendMessage({chat_id: chatId, text: "Произошла ошибка."}).catch(ignore);
     }
 });
 
@@ -189,24 +181,5 @@ async function findAndExecuteCallbackCommand(query: CallbackQuery): Promise<void
 
     await command.execute(query);
     await command.answerCallbackQuery(query);
-}
-
-async function handleWebSocketMessage(rawMessage: Buffer) {
-    try {
-        const socketMessage: SocketEventMessage = JSON.parse(rawMessage.toString());
-
-        switch (socketMessage.kind) {
-            case EventKind.Test:
-                break;
-            case EventKind.PaymentNotification:
-                const event = socketMessage.event;
-                const message = `💸 Необходимо произвести оплату ${event.days === 0 ? "сегодня" : `через ${event.days} дней`}.`;
-                await bot.sendMessage(event.userId, message).catch(ignore); // TODO: don't ignore
-                break;
-            case EventKind.Technical:
-                break;
-        }
-    } catch (e) {
-        console.error(e);
-    }
+    await command.afterExecute(query);
 }

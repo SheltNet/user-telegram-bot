@@ -106,7 +106,7 @@ export class Api {
             if (!currentUser) return Promise.resolve(false);
 
             const updateResponse = await axios.patch<ApiResponse<string>>(`${Environment.BASE_URL}/users/${currentUser.id}`,
-                {"state": model.state},
+                model,
                 {headers: {"X-API-KEY": Environment.API_KEY}});
 
             return Promise.resolve(updateResponse.data.success);

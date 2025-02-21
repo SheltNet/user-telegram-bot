@@ -1,6 +1,6 @@
-import TelegramBot, {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "node-telegram-bot-api";
+import TelegramBot, {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {bot} from "../index";
-import {CallbackCommand} from "../base/callback-command";
+import {AnswerCallbackQueryOptions, CallbackCommand} from "../base/callback-command";
 import {getFlagByLocationIndex, ignore} from "../util/utils";
 import {ToggleServer} from "./toggle-server";
 import {Menu} from "./menu";
@@ -85,8 +85,9 @@ export class PickServers extends CallbackCommand {
             const fullMarkup: InlineKeyboardMarkup = {inline_keyboard: fullArray};
             const text = "Выберите подходящие Вам серверы";
 
-            await bot.editMessageText(text,
+            await bot.editMessageText(
                 {
+                    text: text,
                     chat_id: chatId,
                     message_id: messageId,
                     reply_markup: fullMarkup
@@ -94,8 +95,9 @@ export class PickServers extends CallbackCommand {
             ).catch(ignore);
         } catch (e) {
             console.error(e);
-            await bot.editMessageText("Произошла ошибка",
+            await bot.editMessageText(
                 {
+                    text: "Произошла ошибка",
                     chat_id: chatId,
                     message_id: messageId,
                     reply_markup: homeMarkup
@@ -104,7 +106,7 @@ export class PickServers extends CallbackCommand {
         }
     }
 
-    getOptions(query: TelegramBot.CallbackQuery): Partial<TelegramBot.AnswerCallbackQueryOptions> | null {
+    getOptions(query: TelegramBot.CallbackQuery): AnswerCallbackQueryOptions | null {
         return {
             callback_query_id: query.id,
             cache_time: 0

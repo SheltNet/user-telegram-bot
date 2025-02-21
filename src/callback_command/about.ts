@@ -1,7 +1,7 @@
-import {CallbackQuery} from "node-telegram-bot-api";
 import {bot} from "../index";
 import {CallbackCommand} from "../base/callback-command";
 import {ignore} from "../util/utils";
+import {CallbackQuery} from "typescript-telegram-bot-api";
 
 export class About extends CallbackCommand {
 
@@ -10,6 +10,6 @@ export class About extends CallbackCommand {
 
     async execute(query: CallbackQuery) {
         const chatId = query.message.chat.id;
-        await bot.sendMessage(chatId, "Заглушка для информации о сервисе.").catch(ignore);
+        await bot.sendMessage({chat_id: chatId, text: "Заглушка для информации о сервисе."}).catch(ignore);
     }
 }

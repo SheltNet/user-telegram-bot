@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import {Message} from "node-telegram-bot-api";
+import {Message} from "typescript-telegram-bot-api";
 import {Requirements} from "./requirements";
 
 export abstract class ChatCommand {
