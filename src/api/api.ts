@@ -61,6 +61,19 @@ export class Api {
         }
     }
 
+    static async getUsers(): Promise<UserModel[]> {
+        try {
+            const usersResponse = await axios.get<ApiResponse<UserModel[]>>(`${Environment.BASE_URL}/users`,
+                {headers: {"X-API-KEY": Environment.API_KEY}});
+
+            console.log(usersResponse);
+            return Promise.resolve(usersResponse.data.response);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
+
     static async getServers(): Promise<ServerModel[]> {
         try {
             const serversResponse = await axios.get<ApiResponse<ServerModel[]>>(`${Environment.BASE_URL}/servers`,
@@ -93,7 +106,7 @@ export class Api {
             if (!currentUser) return Promise.resolve(false);
 
             const updateResponse = await axios.patch<ApiResponse<string>>(`${Environment.BASE_URL}/users/${currentUser.id}`,
-                {"state": model.state},
+                model,
                 {headers: {"X-API-KEY": Environment.API_KEY}});
 
             return Promise.resolve(updateResponse.data.success);

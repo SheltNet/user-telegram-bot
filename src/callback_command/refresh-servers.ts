@@ -1,4 +1,4 @@
-import {CallbackQuery} from "node-telegram-bot-api";
+import {CallbackQuery} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
 import {PickServers, servers} from "./pick-servers";
 import {callbackCommands} from "../index";

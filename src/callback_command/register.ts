@@ -1,4 +1,4 @@
-import {CallbackQuery, InlineKeyboardMarkup} from "node-telegram-bot-api";
+import {CallbackQuery, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {UserState} from "../model/user-state";
 import {bot} from "../index";
 import {getUserState, ignore} from "../util/utils";
@@ -19,13 +19,17 @@ export class Register extends CallbackCommand {
         try {
             const currentState = await getUserState(fromId);
             if (currentState.valueOf() > UserState.Token.valueOf()) {
-                await bot.sendMessage(chatId, "Вы уже зарегистрированы в SheltNet!", {reply_markup: homeMarkup});
+                await bot.sendMessage({
+                    chat_id: chatId,
+                    text: "Вы уже зарегистрированы в SheltNet!",
+                    reply_markup: homeMarkup
+                });
                 return;
             }
 
             await bot.editMessageText(
-                "Для регистрации отправьте мне свой код доступа.",
                 {
+                    text: "Для регистрации отправьте мне свой код доступа.",
                     chat_id: chatId,
                     message_id: query.message.message_id,
                     reply_markup: homeMarkup
@@ -33,8 +37,9 @@ export class Register extends CallbackCommand {
             );
         } catch (e) {
             console.error(e);
-            await bot.editMessageText("Произошла ошибка",
+            await bot.editMessageText(
                 {
+                    text: "Произошла ошибка",
                     chat_id: chatId,
                     message_id: messageId,
                     reply_markup: homeMarkup

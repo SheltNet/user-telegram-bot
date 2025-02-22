@@ -1,4 +1,4 @@
-import {InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
+import {InlineKeyboardMarkup, Message} from "typescript-telegram-bot-api";
 import {ChatCommand} from "../base/chat-command";
 import {checkToken, getUserState, ignore, setUserState} from "../util/utils";
 import {UserState} from "../model/user-state";
@@ -23,12 +23,12 @@ export class Start extends ChatCommand {
         try {
             const currentState = await getUserState(fromId);
             if (currentState.valueOf() >= UserState.Registered.valueOf()) {
-                await bot.sendMessage(chatId, "Здравствуйте!");
+                await bot.sendMessage({chat_id: chatId, text: "Здравствуйте!"});
                 await chatCommands.find(e => e instanceof TextMenu).execute(msg);
                 return;
             }
 
-            await bot.sendMessage(chatId, "Здравствуйте!");
+            await bot.sendMessage({chat_id: chatId, text: "Здравствуйте!"});
 
             const textSplit = msg.text.split(" ");
             const token = textSplit.length == 1 ? null : textSplit[1];
@@ -36,20 +36,20 @@ export class Start extends ChatCommand {
             if (token) {
                 const tokenInfo = await checkToken(fromId, token);
                 if (!tokenInfo) {
-                    await bot.sendMessage(chatId, "Неправильный токен.", {reply_markup: homeMarkup});
+                    await bot.sendMessage({chat_id: chatId, text: "Неправильный токен.", reply_markup: homeMarkup});
                     return;
                 }
 
                 const user = await Api.getUser(fromId);
                 if (!user) {
                     if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup});
+                        await bot.sendMessage({chat_id: chatId, text: "Произошла ошибка.", reply_markup: homeMarkup});
                         return;
                     }
                 }
 
                 await setUserState(fromId, UserState.Registered);
-                const message = await bot.sendMessage(chatId, "Вы успешно зарегистрированы!");
+                const message = await bot.sendMessage({chat_id: chatId, text: "Вы успешно зарегистрированы!"});
 
                 if (tokenInfo.type == TokenType.Simple.valueOf()) {
                     const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
@@ -62,14 +62,21 @@ export class Start extends ChatCommand {
                 }
             } else {
                 await bot.sendMessage(
-                    chatId,
-                    "Для регистрации отправьте мне свой токен доступа.",
-                    {reply_markup: homeMarkup}
+                    {
+                        chat_id: chatId,
+                        text: "Для регистрации отправьте мне свой токен доступа.",
+                        reply_markup: homeMarkup
+                    }
                 );
             }
         } catch (e) {
             console.error(e);
-            await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup}).catch(ignore);
+            await bot.sendMessage({
+                    chat_id: chatId,
+                    text: "Произошла ошибка.",
+                    reply_markup: homeMarkup
+                }
+            ).catch(ignore);
         }
     }
 }

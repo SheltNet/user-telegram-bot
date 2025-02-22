@@ -1,4 +1,4 @@
-import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "node-telegram-bot-api";
+import {InlineKeyboardButton, InlineKeyboardMarkup, Message} from "typescript-telegram-bot-api";
 import {ChatCommand} from "../base/chat-command";
 import {Menu} from "../callback_command/menu";
 import {buildSimpleQuery, ignore} from "../util/utils";
@@ -18,12 +18,21 @@ export class TextKey extends ChatCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[menu.asButton()]]};
 
         try {
-            const waitMessage = await bot.sendMessage(chatId, "Секунду...", {reply_markup: cancelMarkup});
+            const waitMessage = await bot.sendMessage({
+                    chat_id: chatId,
+                    text: "Секунду...",
+                    reply_markup: cancelMarkup
+                }
+            );
             await callbackCommands.find(e => e instanceof Key).execute(buildSimpleQuery(waitMessage, null, null, msg.from));
         } catch (e) {
             console.error(e);
-            await bot.sendMessage(chatId, "Произошла ошибка.", {reply_markup: homeMarkup}).catch(ignore);
+            await bot.sendMessage({
+                    chat_id: chatId,
+                    text: "Произошла ошибка.",
+                    reply_markup: homeMarkup
+                }
+            ).catch(ignore);
         }
-
     }
 }

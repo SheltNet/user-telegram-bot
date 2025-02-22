@@ -1,17 +1,16 @@
-import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "node-telegram-bot-api";
-import {generateRandomString, getUserState, ignore} from "../util/utils";
+import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
+import {getUserState, ignore} from "../util/utils";
 import {UserState} from "../model/user-state";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
 import {bot} from "../index";
-import {Environment} from "../common/environment";
-import * as fs from "node:fs";
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
 import {Refresh} from "./refresh";
 import {Register} from "./register";
 import {Cancel} from "./cancel";
+import {KeyShow} from "./key-show";
 
 export class Key extends CallbackCommand {
 
@@ -32,8 +31,9 @@ export class Key extends CallbackCommand {
         try {
             const currentState = await getUserState(fromId);
             if (currentState.valueOf() < UserState.Registered.valueOf()) {
-                await bot.editMessageText("Сначала завершите регистрацию.",
+                await bot.editMessageText(
                     {
+                        text: "Сначала завершите регистрацию.",
                         chat_id: chatId,
                         message_id: query.message.message_id,
                         reply_markup: {inline_keyboard: [[new Register().asButton()]]}
@@ -41,8 +41,9 @@ export class Key extends CallbackCommand {
                 return;
             }
 
-            await bot.editMessageText("Секунду...",
+            await bot.editMessageText(
                 {
+                    text: "Секунду...",
                     chat_id: chatId,
                     message_id: query.message.message_id,
                     reply_markup: cancelMarkup
@@ -51,12 +52,13 @@ export class Key extends CallbackCommand {
 
             const sub = await Api.getSub(fromId);
             if (!sub) {
-                await bot.editMessageText("У Вас пока что нет ключа.",
+                await bot.editMessageText(
                     {
+                        text: "У Вас пока что нет ключа.",
                         chat_id: chatId,
                         message_id: query.message.message_id,
                         reply_markup: {inline_keyboard: [[homeButton, Refresh.withData(this.data).asButton()]]}
-                    });
+                    }).catch(ignore);
                 return;
             }
 
@@ -66,50 +68,50 @@ export class Key extends CallbackCommand {
             const canvas = createCanvas(100, 100);
             await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
-            const randomName = generateRandomString(36);
-            const imagesFolderPath = `${Environment.DATA_PATH}/images`;
-            const imagePath = `${imagesFolderPath}/${randomName}.png`;
-
-            if (!fs.existsSync(imagesFolderPath)) {
-                fs.mkdirSync(imagesFolderPath);
-            }
-
-            if (fs.existsSync(imagePath)) {
-                fs.rmSync(imagePath);
-            }
-
-            fs.writeFileSync(imagePath, canvas.toBuffer());
-
             await bot.editMessageMedia(
                 {
-                    type: "photo",
-                    media: `attach://${imagePath}`,
-                    has_spoiler: true,
-                    caption: fullMessage,
-                    caption_entities: [
-                        {
-                            type: "code",
-                            offset: startText.length,
-                            length: sub.length,
-                        }
-                    ],
-                },
-                {
+                    media: {
+                        type: "photo",
+                        media: canvas.toBuffer(),
+                        has_spoiler: true,
+                        caption: fullMessage,
+                        caption_entities: [
+                            {
+                                type: "code",
+                                offset: startText.length,
+                                length: sub.length,
+                            }
+                        ],
+                    },
                     reply_markup: homeMarkup,
                     chat_id: chatId,
                     message_id: query.message.message_id
                 }
             );
 
-            fs.rmSync(imagePath);
+            setTimeout(async () => {
+                await bot.editMessageCaption({
+                    chat_id: chatId,
+                    message_id: query.message.message_id,
+                    caption: "Ключ был скрыт.",
+                    reply_markup: {
+                        inline_keyboard: [
+                            [new KeyShow().asButton()],
+                            [homeButton],
+                        ]
+                    }
+                }).catch(ignore);
+            }, 60 * 1000);
         } catch (e) {
             console.error(e);
-            await bot.editMessageText("Произошла ошибка.",
+            await bot.editMessageText(
                 {
+                    text: "Произошла ошибка.",
                     chat_id: chatId,
                     message_id: query.message.message_id,
                     reply_markup: homeMarkup
-                }).catch(ignore);
+                }
+            ).catch(ignore);
         }
     }
 }
