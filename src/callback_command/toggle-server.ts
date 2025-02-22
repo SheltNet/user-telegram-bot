@@ -1,5 +1,5 @@
-import TelegramBot, {CallbackQuery} from "node-telegram-bot-api";
-import {CallbackCommand} from "../base/callback-command";
+import TelegramBot, {CallbackQuery} from "typescript-telegram-bot-api";
+import {AnswerCallbackQueryOptions, CallbackCommand} from "../base/callback-command";
 import {PickServers, servers} from "./pick-servers";
 import {callbackCommands} from "../index";
 
@@ -30,7 +30,7 @@ export class ToggleServer extends CallbackCommand {
         }
     }
 
-    getOptions(query: TelegramBot.CallbackQuery): Partial<TelegramBot.AnswerCallbackQueryOptions> {
+    getOptions(query: TelegramBot.CallbackQuery): AnswerCallbackQueryOptions {
         if (this.showMaxError) {
             return {
                 show_alert: true,
@@ -46,7 +46,7 @@ export class ToggleServer extends CallbackCommand {
                 cache_time: 0
             };
         } else {
-            return {};
+            return {callback_query_id: ""};
         }
     }
 }
