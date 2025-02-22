@@ -112,8 +112,14 @@ export async function generateMenuMarkup(fromId: number): Promise<InlineKeyboard
     const inlineKeyboard: InlineKeyboardButton[][] = [];
 
     if (state.valueOf() == UserState.Done.valueOf()) {
-        inlineKeyboard.push([new Key().asButton(), new Payment().asButton()]);
+        const row: InlineKeyboardButton[] = [new Key().asButton()];
 
+        if (user.paymentDay > 0) {
+            row.push(new Payment().asButton());
+        }
+
+        inlineKeyboard.push(row);
+        
         if (user.paymentDay > 0) {
             inlineKeyboard.push([new NotificationsSettings().asButton()]);
         }
