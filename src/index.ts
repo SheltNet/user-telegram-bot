@@ -85,11 +85,6 @@ bot.on("message:text", async (msg) => {
     const fromId = msg.from.id;
     const text = msg.text;
 
-    if (text.startsWith("/ws")) {
-        wsManager.send(text.split("/ws")[1].trim());
-        return;
-    }
-
     if (await findAndExecuteChatCommand(msg)) {
         return;
     }

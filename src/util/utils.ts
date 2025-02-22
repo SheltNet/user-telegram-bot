@@ -119,7 +119,7 @@ export async function generateMenuMarkup(fromId: number): Promise<InlineKeyboard
         }
 
         inlineKeyboard.push(row);
-        
+
         if (user.paymentDay > 0) {
             inlineKeyboard.push([new NotificationsSettings().asButton()]);
         }
@@ -171,4 +171,17 @@ export function getExpireTimeFull(time: number): string {
         second: "2-digit",
         hour12: false
     });
+}
+
+export function getPluralsForDays(days: number): string {
+    const mod10 = days % 10;
+    const mod100 = days % 100;
+
+    if (mod10 === 1 && mod100 !== 11) {
+        return `${days} день`;
+    } else if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) {
+        return `${days} дня`;
+    } else {
+        return `${days} дней`;
+    }
 }

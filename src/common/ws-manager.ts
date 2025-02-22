@@ -2,7 +2,7 @@ import {Environment} from "./environment";
 import WebSocket from "ws";
 import {SocketEventMessage} from "../model/socket-message";
 import {EventKind} from "../model/event-kind";
-import {ignore} from "../util/utils";
+import {getPluralsForDays, ignore} from "../util/utils";
 import {bot} from "../index";
 import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
@@ -86,7 +86,11 @@ export class WSManager {
                     ).catch(ignore); // TODO: don't ignore
                     break;
                 case EventKind.Payment:
-                    const paymentMessage = `💸 Необходимо произвести оплату ${this.getProperDaysText(msg.event.days)}.`;
+                    const paymentDays = msg.event.days;
+                    const paymentMessage = `💸 Необходимо произвести оплату ${
+                        paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
+                            `через ${getPluralsForDays(paymentDays)}`
+                    }.`;
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -141,22 +145,6 @@ export class WSManager {
             }
         } catch (e) {
             console.error(e);
-        }
-    }
-
-    private getProperDaysText(days: number): string {
-        if (days === 0) return "сегодня";
-        if (days === 1) return "завтра";
-
-        const mod10 = days % 10;
-        const mod100 = days % 100;
-
-        if (mod10 === 1 && mod100 !== 11) {
-            return `через ${days} день`;
-        } else if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) {
-            return `через ${days} дня`;
-        } else {
-            return `через ${days} дней`;
         }
     }
 
