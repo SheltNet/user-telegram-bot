@@ -26,7 +26,10 @@ export class Payment extends CallbackCommand {
                     chat_id: chatId,
                     message_id: messageId,
                     reply_markup: homeMarkup,
-                    parse_mode: "Markdown"
+                    parse_mode: "Markdown",
+                    link_preview_options: {
+                        is_disabled: true
+                    }
                 }
             );
         } catch (e) {
