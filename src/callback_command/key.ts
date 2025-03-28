@@ -1,5 +1,5 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
-import {getUserState, ignore} from "../util/utils";
+import {getEnumKeyByValue, ignore} from "../util/utils";
 import {UserState} from "../model/user-state";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
@@ -29,7 +29,9 @@ export class Key extends CallbackCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         try {
-            const currentState = await getUserState(fromId);
+            const user = await Api.getUser(fromId);
+            const currentState = getEnumKeyByValue(user.state);
+
             if (currentState.valueOf() < UserState.Registered.valueOf()) {
                 await bot.editMessageText(
                     {
@@ -65,43 +67,73 @@ export class Key extends CallbackCommand {
             const startText = "Ваш ключ: ";
             const fullMessage = `${startText}${sub}`;
 
-            const canvas = createCanvas(100, 100);
-            await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
+            if (user.showQrCode) {
+                const canvas = createCanvas(100, 100);
+                await QRCode.toCanvas(canvas, sub, {errorCorrectionLevel: "M"});
 
-            await bot.editMessageMedia(
-                {
-                    media: {
-                        type: "photo",
-                        media: canvas.toBuffer(),
-                        has_spoiler: true,
-                        caption: fullMessage,
-                        caption_entities: [
+                await bot.editMessageMedia(
+                    {
+                        media: {
+                            type: "photo",
+                            media: canvas.toBuffer(),
+                            has_spoiler: true,
+                            caption: fullMessage,
+                            caption_entities: [
+                                {
+                                    type: "code",
+                                    offset: startText.length,
+                                    length: sub.length,
+                                }
+                            ],
+                        },
+                        reply_markup: homeMarkup,
+                        chat_id: chatId,
+                        message_id: query.message.message_id
+                    }
+                );
+                setTimeout(async () => {
+                    await bot.editMessageCaption({
+                        chat_id: chatId,
+                        message_id: query.message.message_id,
+                        caption: "Ключ был скрыт.",
+                        reply_markup: {
+                            inline_keyboard: [
+                                [new KeyShow().asButton()],
+                                [homeButton],
+                            ]
+                        }
+                    }).catch(ignore);
+                }, 60 * 1000);
+            } else {
+                await bot.editMessageText(
+                    {
+                        text: fullMessage,
+                        reply_markup: homeMarkup,
+                        chat_id: chatId,
+                        message_id: query.message.message_id,
+                        entities: [
                             {
                                 type: "code",
                                 offset: startText.length,
                                 length: sub.length,
                             }
-                        ],
-                    },
-                    reply_markup: homeMarkup,
-                    chat_id: chatId,
-                    message_id: query.message.message_id
-                }
-            );
-
-            setTimeout(async () => {
-                await bot.editMessageCaption({
-                    chat_id: chatId,
-                    message_id: query.message.message_id,
-                    caption: "Ключ был скрыт.",
-                    reply_markup: {
-                        inline_keyboard: [
-                            [new KeyShow().asButton()],
-                            [homeButton],
                         ]
                     }
-                }).catch(ignore);
-            }, 60 * 1000);
+                );
+                setTimeout(async () => {
+                    await bot.editMessageText({
+                        chat_id: chatId,
+                        message_id: query.message.message_id,
+                        text: "Ключ был скрыт.",
+                        reply_markup: {
+                            inline_keyboard: [
+                                [new KeyShow().asButton()],
+                                [homeButton],
+                            ]
+                        }
+                    }).catch(ignore);
+                }, 60 * 1000);
+            }
         } catch (e) {
             console.error(e);
             await bot.editMessageText(
