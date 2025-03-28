@@ -27,6 +27,7 @@ import {CallbackQuery, InlineKeyboardMarkup, Message, TelegramBot} from "typescr
 import {NotificationsSettings} from "./callback_command/notifications-settings";
 import {KeyShow} from "./callback_command/key-show";
 import {ToggleNotificationDay} from "./callback_command/toggle-notification-day";
+import {Settings, SettingsChange} from "./callback_command/settings";
 
 Environment.load();
 
@@ -50,6 +51,8 @@ export const callbackCommands: CallbackCommand[] = [
     new NotificationsSettings(),
     new ToggleNotificationDay(),
     new KeyShow(),
+    new Settings(),
+    new SettingsChange()
 ];
 export const chatCommands: ChatCommand[] = [
     new Start(),

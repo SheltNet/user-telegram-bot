@@ -14,6 +14,7 @@ import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
 import {Info} from "../callback_command/info";
 import {NotificationsSettings} from "../callback_command/notifications-settings";
+import {Settings} from "../callback_command/settings";
 
 export const ignore = () => {
 };
@@ -125,6 +126,7 @@ export async function generateMenuMarkup(fromId: number): Promise<InlineKeyboard
         }
 
         inlineKeyboard.push([new Info().asButton()]);
+        inlineKeyboard.push([new Settings().asButton()]);
     }
 
     if (state.valueOf() == UserState.PickServers.valueOf()) {

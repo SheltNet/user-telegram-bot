@@ -11,12 +11,14 @@ export interface UserModel {
     state: number;
     paymentDay: number;
     notifyDays: string;
+    showQrCode: boolean;
 }
 
 export interface UpdateUserModel {
     token?: string;
     state?: number;
     notifyDays?: string;
+    showQrCode?: boolean;
 }
 
 export interface TokenInfo {
