@@ -5,6 +5,7 @@ import {getPluralsForDays, ignore} from "../util/utils";
 import {Menu} from "./menu";
 import {ToggleNotificationDay} from "./toggle-notification-day";
 import {Api} from "../api/api";
+import {Refresh} from "./refresh";
 
 const days = [7, 5, 3, 2, 1, 0];
 export const daysMap: Map<number, DayPresentationModel> = new Map();
@@ -69,7 +70,7 @@ export class NotificationsSettings extends CallbackCommand {
                 callback_data: `${new ToggleNotificationDay().data} 0`
             }]);
 
-            daysKeyboard.push([homeButton]);
+            daysKeyboard.push([homeButton, Refresh.withData(this.data).asButton()]);
 
             const daysMarkup: InlineKeyboardMarkup = {inline_keyboard: daysKeyboard};
 
