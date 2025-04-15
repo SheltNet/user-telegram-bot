@@ -12,6 +12,8 @@ export interface UserModel {
     paymentDay: number;
     notifyDays: string;
     showQrCode: boolean;
+    price?: number;
+    additionalPaymentInfo?: string;
 }
 
 export interface UpdateUserModel {

@@ -4,6 +4,7 @@ import {bot} from "../index";
 import {ignore} from "../util/utils";
 import {Menu} from "./menu";
 import {Environment} from "../common/environment";
+import {Api} from "../api/api";
 
 export class Payment extends CallbackCommand {
 
@@ -13,11 +14,16 @@ export class Payment extends CallbackCommand {
     async execute(query: CallbackQuery): Promise<void> {
         const chatId = query.message.chat.id;
         const messageId = query.message.message_id;
+        const fromId = query.from.id;
+
+        const user = await Api.getUser(fromId);
 
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
-        const paymentMessage = `Реквизиты для оплаты:\n\n${Environment.PAYMENT_DETAILS}`;
+        const paymentMessage = `${user.price ? `Стоимость: *${user.price}* руб.\n\n` : ""}` +
+            `${user.additionalPaymentInfo ? `Доп. информация: \n${user.additionalPaymentInfo}\n\n` : ""}` +
+            `Реквизиты для оплаты:\n\n${Environment.PAYMENT_DETAILS}`;
 
         try {
             await bot.editMessageText(
