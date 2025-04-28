@@ -10,7 +10,7 @@ export interface UserModel {
     token: string;
     state: number;
     paymentDay: number;
-    notifyDays: string;
+    notifyDays?: string;
     showQrCode: boolean;
     price?: number;
     additionalPaymentInfo?: string;

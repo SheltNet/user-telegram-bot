@@ -30,7 +30,7 @@ export class NotificationsSettings extends CallbackCommand {
 
         try {
             const userInfo = await Api.getUser(fromId);
-            const pickedDays = userInfo.notifyDays.split(",").map(day => parseInt(day));
+            const pickedDays = !userInfo.notifyDays ? [] : userInfo.notifyDays.split(",").map(day => parseInt(day));
 
             days.forEach(day => {
                 daysMap.set(day, {day: day, picked: pickedDays.includes(day)});
