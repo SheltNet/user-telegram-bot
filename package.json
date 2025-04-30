@@ -12,7 +12,7 @@
   "description": "",
   "dependencies": {
     "@types/qrcode": "^1.5.5",
-    "@types/ws": "^8.5.14",
+    "@types/ws": "^8.18.1",
     "axios": "^1.7.9",
     "canvas": "^3.1.0",
     "dotenv": "^16.4.7",
