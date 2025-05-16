@@ -84,7 +84,7 @@ export class WSManager {
                             chat_id: msg.event.userId,
                             text: msg.event.message
                         }
-                    ).catch(ignore); // TODO: don't ignore
+                    ).catch(console.error);
                     break;
                 case EventKind.Payment:
                     const paymentDays = msg.event.days;
