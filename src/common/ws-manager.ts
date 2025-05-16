@@ -32,6 +32,7 @@ export class WSManager {
 
         this.interval = setInterval(() => {
             const wsState = this.ws.readyState;
+            console.log("Current WebSocket state: " + wsState);
 
             if (wsState == WebSocket.CLOSED) {
                 console.log("WebSocket connection closed. Re-init...");
