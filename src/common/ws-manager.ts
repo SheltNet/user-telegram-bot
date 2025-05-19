@@ -2,7 +2,7 @@ import {Environment} from "./environment";
 import WebSocket from "ws";
 import {SocketEventMessage} from "../model/socket-message";
 import {EventKind} from "../model/event-kind";
-import {getPluralsForDays, ignore} from "../util/utils";
+import {getPluralsForDays} from "../util/utils";
 import {bot} from "../index";
 import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
@@ -23,7 +23,7 @@ export class WSManager {
     }
 
     init() {
-        this.ws = new WebSocket(`wss://${this.wsHost}/ws`);
+        this.ws = new WebSocket(`wss://${this.wsHost}/ws`, {handshakeTimeout: 5000});
         this.start(this.ws);
 
         if (this.interval) {
@@ -32,7 +32,6 @@ export class WSManager {
 
         this.interval = setInterval(() => {
             const wsState = this.ws.readyState;
-            console.log("Current WebSocket state: " + wsState);
 
             if (wsState == WebSocket.CLOSED) {
                 console.log("WebSocket connection closed. Re-init...");
@@ -103,7 +102,7 @@ export class WSManager {
                                 ]
                             }
                         }
-                    ).catch(ignore); // TODO: don't ignore
+                    ).catch(console.error);
                     break;
                 case EventKind.PaymentChange:
                     await bot.sendMessage({
@@ -116,7 +115,7 @@ export class WSManager {
                                 ]
                             }
                         }
-                    ).catch(ignore); // TODO: don't ignore
+                    ).catch(console.error);
                     break;
                 case EventKind.Technical:
                     await bot.sendMessage(
@@ -124,7 +123,7 @@ export class WSManager {
                             chat_id: msg.event.userId,
                             text: msg.event.message
                         }
-                    ).catch(ignore); // TODO: don't ignore
+                    ).catch(console.error);
                     break;
                 case EventKind.Warning:
                     await bot.sendMessage(
@@ -132,7 +131,7 @@ export class WSManager {
                             chat_id: msg.event.userId,
                             text: msg.event.message
                         }
-                    ).catch(ignore); // TODO: don't ignore
+                    ).catch(console.error);
                     break;
                 case EventKind.Feature:
                     await bot.sendMessage(
@@ -141,7 +140,7 @@ export class WSManager {
                             text: msg.event.message,
                             reply_markup: {inline_keyboard: [[menuButton]]}
                         }
-                    ).catch(ignore); // TODO: don't ignore
+                    ).catch(console.error);
                     break;
             }
         } catch (e) {
