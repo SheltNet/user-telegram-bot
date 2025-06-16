@@ -14,6 +14,8 @@ export class WSManager {
     private ws: WebSocket;
     private interval: NodeJS.Timeout;
     private static instance: WSManager;
+    private isAlive = false;
+    private pingInterval?: NodeJS.Timeout;
 
     static get(): WSManager {
         if (!WSManager.instance) {
@@ -48,6 +50,7 @@ export class WSManager {
 
         ws.on("close", async (code) => {
             console.log("WebSocket connection closed. Code: %s", code);
+            clearInterval(this.pingInterval);
             if (code == 1000) {
                 this.stopInterval();
             }
@@ -55,6 +58,19 @@ export class WSManager {
 
         ws.on("open", async () => {
             console.log(`WebSocket Connected on address ${this.wsHost}`);
+            this.isAlive = true;
+
+            this.pingInterval = setInterval(() => {
+                if (!this.isAlive) {
+                    console.log("No pong received, terminating socket");
+                    this.ws.terminate();
+                    clearInterval(this.pingInterval);
+                    return;
+                }
+
+                this.isAlive = false;
+                this.ws.ping();
+            }, 15000);
         });
 
         ws.on("unexpected-response", async (request: ClientRequest, response: IncomingMessage) => {
@@ -71,6 +87,7 @@ export class WSManager {
 
         ws.on("pong", async (data: Buffer) => {
             console.log("WebSocket pong: %s", data);
+            this.isAlive = true;
         });
 
         ws.on("upgrade", async (request: IncomingMessage) => {
