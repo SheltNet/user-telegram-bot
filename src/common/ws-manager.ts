@@ -6,6 +6,7 @@ import {getPluralsForDays} from "../util/utils";
 import {bot} from "../index";
 import {Menu} from "../callback_command/menu";
 import {Payment} from "../callback_command/payment";
+import {ClientRequest, IncomingMessage} from "http";
 
 export class WSManager {
 
@@ -54,6 +55,26 @@ export class WSManager {
 
         ws.on("open", async () => {
             console.log(`WebSocket Connected on address ${this.wsHost}`);
+        });
+
+        ws.on("unexpected-response", async (request: ClientRequest, response: IncomingMessage) => {
+            console.log("WebSocket received unexpected response: %s", response);
+        });
+
+        ws.on("redirect", async (url: string) => {
+            console.log("WebSocket redirect: %s", url);
+        });
+
+        ws.on("ping", async (data: Buffer) => {
+            console.log("WebSocket ping: %s", data);
+        });
+
+        ws.on("pong", async (data: Buffer) => {
+            console.log("WebSocket pong: %s", data);
+        });
+
+        ws.on("upgrade", async (request: IncomingMessage) => {
+            console.log("WebSocket upgrade: %s", request);
         });
 
         ws.on("message", async (msg) => {
