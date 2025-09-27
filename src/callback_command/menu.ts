@@ -1,7 +1,9 @@
 import {CallbackQuery, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
 import {bot} from "../index";
-import {generateMenuMarkup, ignore} from "../util/utils";
+import {generateMenuMarkup, getExpireTimeFull, ignore} from "../util/utils";
+import {Api} from "../api/api";
+import {UserStatus} from "../model/user-status";
 
 export class Menu extends CallbackCommand {
 
@@ -12,16 +14,42 @@ export class Menu extends CallbackCommand {
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
-        const replyMarkup = await generateMenuMarkup(fromId);
 
         try {
+            const user = await Api.getUserByTelegramId(fromId);
+            if (!user || user.status == UserStatus.NOT_REGISTERED) {
+                console.error(`User with id ${fromId} tried to summon menu. But user is not registered.`);
+                return;
+            }
+
+            let menuText: string;
+
+            switch (user.status) {
+                case UserStatus.ACTIVE:
+                    menuText = "Главное меню.";
+                    break;
+                case UserStatus.BLOCKED:
+                    menuText = "Ваш аккаунт заблокирован.";
+                    break;
+                case UserStatus.EXPIRED:
+                    menuText = `Ваша подписка закончилась *${getExpireTimeFull(user.expiredAt)}*`
+                        + "\n"
+                        + "Для возобновления работы VPN, произведите оплату.";
+                    break;
+                default:
+                    break;
+            }
+
+            const replyMarkup = generateMenuMarkup(user);
+
             if ("text" in query.message) {
                 await bot.editMessageText(
                     {
-                        text: "Главное меню.",
+                        text: menuText,
                         reply_markup: replyMarkup,
                         chat_id: chatId,
-                        message_id: query.message.message_id
+                        message_id: query.message.message_id,
+                        parse_mode: "Markdown"
                     }
                 ).catch(ignore);
             } else {

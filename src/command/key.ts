@@ -5,12 +5,15 @@ import {buildSimpleQuery, ignore} from "../util/utils";
 import {bot, callbackCommands} from "../index";
 import {Key} from "../callback_command/key";
 import {Cancel} from "../callback_command/cancel";
+import {Api} from "../api/api";
+import {UserStatus} from "../model/user-status";
 
 export class TextKey extends ChatCommand {
     regexp = /\/key/;
 
     async execute(msg: Message): Promise<void> {
         const chatId = msg.chat.id;
+        const fromId = msg.from.id;
 
         const menu = new Menu();
         const cancelButton: InlineKeyboardButton = Cancel.withData(menu.data).asButton();
@@ -18,6 +21,12 @@ export class TextKey extends ChatCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[menu.asButton()]]};
 
         try {
+            const user = await Api.getUserByTelegramId(fromId);
+            if (user.status != UserStatus.ACTIVE) {
+                console.error(`User with id ${fromId} tried to get key, but his status is ${user.status ?? "UNKNOWN"}`);
+                return;
+            }
+
             const waitMessage = await bot.sendMessage({
                     chat_id: chatId,
                     text: "Секунду...",

@@ -10,7 +10,7 @@ import {ClientRequest, IncomingMessage} from "http";
 
 export class WSManager {
 
-    private wsHost = Environment.BASE_URL.replace("https://", "");
+    private wsHost: string | null = Environment.WS_URL;
     private ws: WebSocket;
     private interval: NodeJS.Timeout;
     private static instance: WSManager;
@@ -26,7 +26,11 @@ export class WSManager {
     }
 
     init() {
-        this.ws = new WebSocket(`wss://${this.wsHost}/ws`, {handshakeTimeout: 5000});
+        if (!this.wsHost) {
+            console.log("WS_URL is not initialized. WebSockets will not be used.");
+            return;
+        }
+        this.ws = new WebSocket(this.wsHost, {handshakeTimeout: 5000});
         this.start(this.ws);
 
         if (this.interval) {

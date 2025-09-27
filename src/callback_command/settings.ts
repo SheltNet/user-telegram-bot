@@ -4,7 +4,7 @@ import {Menu} from "./menu";
 import {bot, callbackCommands} from "../index";
 import {buildSimpleQuery, ignore} from "../util/utils";
 import {Api} from "../api/api";
-import {UserModel} from "../model/responde-models";
+import {UserDto} from "../model/dto/user";
 
 export class Settings extends CallbackCommand {
 
@@ -15,7 +15,7 @@ export class Settings extends CallbackCommand {
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
         const messageId = query.message.message_id;
-        const user = await Api.getUser(fromId);
+        const user = await Api.getUserByTelegramId(fromId);
 
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
@@ -56,7 +56,7 @@ export class Settings extends CallbackCommand {
         }
     }
 
-    private getSettings(user: UserModel) {
+    private getSettings(user: UserDto) {
         return [
             {title: "Показывать QR-код", data: "show_qr_code", enabled: user.showQrCode}
         ];
@@ -77,13 +77,13 @@ export class SettingsChange extends CallbackCommand {
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
-        const user = await Api.getUser(fromId);
+        const user = await Api.getUserByTelegramId(fromId);
 
         try {
             switch (settingsKey) {
                 case "show_qr_code":
-                    await Api.updateUser(
-                        fromId,
+                    await Api.updateUserSettings(
+                        user.id,
                         {showQrCode: !user.showQrCode}
                     );
                     await callbackCommands.find(e => e instanceof Settings)

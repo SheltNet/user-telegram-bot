@@ -1,16 +1,15 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
-import {getEnumKeyByValue, ignore} from "../util/utils";
-import {UserState} from "../model/user-state";
+import {ignore} from "../util/utils";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
 import {bot} from "../index";
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
-import {Refresh} from "./refresh";
-import {Register} from "./register";
 import {Cancel} from "./cancel";
 import {KeyShow} from "./key-show";
+import {Environment} from "../common/environment";
+import {UserStatus} from "../model/user-status";
 
 export class Key extends CallbackCommand {
 
@@ -29,17 +28,9 @@ export class Key extends CallbackCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         try {
-            const user = await Api.getUser(fromId);
-            const currentState = getEnumKeyByValue(user.state);
-
-            if (currentState.valueOf() < UserState.Registered.valueOf()) {
-                await bot.editMessageText(
-                    {
-                        text: "Сначала завершите регистрацию.",
-                        chat_id: chatId,
-                        message_id: query.message.message_id,
-                        reply_markup: {inline_keyboard: [[new Register().asButton()]]}
-                    });
+            const user = await Api.getUserByTelegramId(fromId);
+            if (user.status != UserStatus.ACTIVE) {
+                console.error(`User with id ${fromId} tried to get key, but his status is ${user.status ?? "UNKNOWN"}`);
                 return;
             }
 
@@ -52,17 +43,7 @@ export class Key extends CallbackCommand {
                 }
             ).catch(ignore);
 
-            const sub = await Api.getSub(fromId);
-            if (!sub) {
-                await bot.editMessageText(
-                    {
-                        text: "У Вас пока что нет ключа.",
-                        chat_id: chatId,
-                        message_id: query.message.message_id,
-                        reply_markup: {inline_keyboard: [[homeButton, Refresh.withData(this.data).asButton()]]}
-                    }).catch(ignore);
-                return;
-            }
+            const sub = `${Environment.BASE_URL}/sub/${user.id}`;
 
             const startText = "Ваш ключ: ";
             const fullMessage = `${startText}${sub}`;

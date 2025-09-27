@@ -16,7 +16,7 @@ export class Payment extends CallbackCommand {
         const messageId = query.message.message_id;
         const fromId = query.from.id;
 
-        const user = await Api.getUser(fromId);
+        const user = await Api.getUserByTelegramId(fromId);
 
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};

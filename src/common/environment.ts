@@ -4,6 +4,7 @@ export class Environment {
     static IS_DOCKER: boolean;
     static DATA_PATH: string;
     static BASE_URL: string;
+    static WS_URL?: string;
     static ADMIN_IDS: number[];
     static LOG_NEW_MESSAGES: boolean;
     static POPULAR_SERVER_ID: string;
@@ -15,6 +16,7 @@ export class Environment {
         Environment.IS_DOCKER = process.env.IS_DOCKER == "true";
         Environment.DATA_PATH = Environment.IS_DOCKER ? "/config/data" : "data";
         Environment.BASE_URL = process.env.BASE_URL;
+        Environment.WS_URL = process.env.WS_URL;
         Environment.ADMIN_IDS = process.env.ADMIN_IDS.split(",").map(e => parseInt(e.trim(), 10));
         Environment.LOG_NEW_MESSAGES = process.env.LOG_NEW_MESSAGES === "true";
         Environment.POPULAR_SERVER_ID = process.env.POPULAR_SERVER_ID;

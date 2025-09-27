@@ -1,9 +1,9 @@
 import {CallbackQuery, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
-import {UserState} from "../model/user-state";
 import {bot} from "../index";
 import {getUserState, ignore} from "../util/utils";
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
+import {UserStatus} from "../model/user-status";
 
 export class Register extends CallbackCommand {
 
@@ -18,14 +18,14 @@ export class Register extends CallbackCommand {
 
         try {
             const currentState = await getUserState(fromId);
-            if (currentState.valueOf() > UserState.Token.valueOf()) {
+            /*if (currentState.valueOf() > UserStatus.Token.valueOf()) {
                 await bot.sendMessage({
                     chat_id: chatId,
                     text: "Вы уже зарегистрированы в SheltNet!",
                     reply_markup: homeMarkup
                 });
                 return;
-            }
+            }*/
 
             await bot.editMessageText(
                 {

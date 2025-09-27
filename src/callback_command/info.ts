@@ -2,7 +2,7 @@ import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescr
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
 import {bot} from "../index";
-import {getExpireTimeFull, ignore} from "../util/utils";
+import {getExpireTimeFull, humanReadable, ignore} from "../util/utils";
 import {Api} from "../api/api";
 import {Refresh} from "./refresh";
 
@@ -21,19 +21,19 @@ export class Info extends CallbackCommand {
         const fullMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton, Refresh.withData(this.data).asButton()]]};
 
         try {
-            const user = await Api.getUser(fromId);
-            const info = await Api.getUserInfo(user.token);
+            const user = await Api.getUserByTelegramId(fromId);
 
-            const expireTimeText = info.expireTime ? getExpireTimeFull(info.expireTime) : null;
+            const expireTimeText = user.expiredAt ? getExpireTimeFull(user.expiredAt) : null;
 
-            const downGb = info.totalDownloadedBytes / 1024.0 / 1024.0 / 1024.0;
-            const upGb = info.totalUploadedBytes / 1024.0 / 1024.0 / 1024.0;
+            const down = humanReadable(user.download);
+            const up = humanReadable(user.upload);
+            const total = humanReadable(user.download + user.upload);
 
             const message = "Информация:\n\n" +
                 `${expireTimeText ? `🕛 Ваш ключ действует до *${expireTimeText}*\n\n\n` : ""}` +
-                `⏬ Всего скачано: *${(downGb).toFixed(2)} ГБ *\n\n` +
-                `⬆️ Всего выгружено: *${(upGb).toFixed(2)} ГБ*\n\n\n` +
-                `Всего потрачено *${(downGb + upGb).toFixed(2)} ГБ* трафика`;
+                `⏬ Всего скачано: *${down}*\n\n` +
+                `⬆️ Всего выгружено: *${up}*\n\n\n` +
+                `Всего потрачено *${total}* трафика`;
 
             await bot.editMessageText(
                 {

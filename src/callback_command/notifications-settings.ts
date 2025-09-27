@@ -29,7 +29,7 @@ export class NotificationsSettings extends CallbackCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         try {
-            const userInfo = await Api.getUser(fromId);
+            const userInfo = await Api.getUserByTelegramId(fromId);
             const pickedDays = !userInfo.notifyDays ? [] : userInfo.notifyDays.split(",").map(day => parseInt(day));
 
             days.forEach(day => {
