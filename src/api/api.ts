@@ -51,7 +51,13 @@ export class Api {
         }
     }
 
-    static async updateUserSettings(userId: string, settings: { showQrCode: boolean }): Promise<boolean> {
+    static async updateUserSettings(
+        userId: string,
+        settings: {
+            showQrCode?: boolean,
+            notifyDays?: string
+        }
+    ): Promise<boolean> {
         if (!userId || !settings) return Promise.resolve(false);
 
         try {
