@@ -60,6 +60,10 @@ bot.on("message", async (msg) => {
     }
 });
 
+bot.on("edited_message", async (msg) => {
+    console.log(`EDITED MESSAGE: \n${msg}`);
+});
+
 bot.on("callback_query", async (query) => {
     if (Environment.LOG_NEW_MESSAGES) {
         console.log(query);
