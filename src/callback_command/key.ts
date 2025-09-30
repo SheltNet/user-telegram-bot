@@ -11,10 +11,14 @@ import {KeyShow} from "./key-show";
 import {Environment} from "../common/environment";
 import {UserStatus} from "../model/user-status";
 
+type KeyToHide = [number, number, number];
+
 export class Key extends CallbackCommand {
 
     text = "🔑 Ключ";
     data = "/key";
+
+    keysToHide: KeyToHide[] = [];
 
     async execute(query: CallbackQuery): Promise<void> {
         const chatId = query.message.chat.id;
@@ -72,7 +76,14 @@ export class Key extends CallbackCommand {
                         message_id: query.message.message_id
                     }
                 );
+
+                this.keysToHide.push([fromId, chatId, query.message.message_id]);
+
                 setTimeout(async () => {
+                    if (!this.keysToHide.includes([fromId, chatId, query.message.message_id])) {
+                        return;
+                    }
+
                     await bot.editMessageCaption({
                         chat_id: chatId,
                         message_id: query.message.message_id,
@@ -101,7 +112,14 @@ export class Key extends CallbackCommand {
                         ]
                     }
                 );
+
+                this.keysToHide.push([fromId, chatId, query.message.message_id]);
+
                 setTimeout(async () => {
+                    if (!this.keysToHide.includes([fromId, chatId, query.message.message_id])) {
+                        return;
+                    }
+
                     await bot.editMessageText({
                         chat_id: chatId,
                         message_id: query.message.message_id,
@@ -125,6 +143,19 @@ export class Key extends CallbackCommand {
                     reply_markup: homeMarkup
                 }
             ).catch(ignore);
+        }
+    }
+
+    checkForListeners(query: CallbackQuery) {
+        const fromId = query.from.id;
+        const chatId = query.message.chat.id;
+        const messageId = query.message.message_id;
+
+        const obj: KeyToHide = [fromId, chatId, messageId];
+
+        const objIndex = this.keysToHide.indexOf(obj);
+        if (objIndex != -1) {
+            this.keysToHide.splice(objIndex, 1);
         }
     }
 }

@@ -104,6 +104,10 @@ async function findAndExecuteCallbackCommand(query: CallbackQuery): Promise<void
     const command = searchCallbackCommand(callbackCommands, data);
     if (!command) return;
 
+    if (command instanceof Menu) {
+        callbackCommands.find(e => e instanceof Key).checkForListeners(query);
+    }
+
     const requirements = command.requirements;
     if (requirements) {
         if (requirements.isRequiresBotAdmin() && !Environment.ADMIN_IDS.includes(fromId)) {
