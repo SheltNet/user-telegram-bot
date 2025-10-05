@@ -3,8 +3,8 @@ import {CallbackCommand} from "../base/callback-command";
 import {bot} from "../index";
 import {ignore} from "../util/utils";
 import {Menu} from "./menu";
-import {Environment} from "../common/environment";
 import {Api} from "../api/api";
+import {Prices} from "./prices";
 
 export class Payment extends CallbackCommand {
 
@@ -19,11 +19,21 @@ export class Payment extends CallbackCommand {
         const user = await Api.getUserByTelegramId(fromId);
 
         const homeButton: InlineKeyboardButton = new Menu().asButton();
-        const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
+        const homeMarkup: InlineKeyboardMarkup = {
+            inline_keyboard: [[homeButton]]
+        };
+        const replyMarkup: InlineKeyboardMarkup = {
+            inline_keyboard: [
+                [new Prices().asButton()],
+                [homeButton]
+            ]
+        };
 
-        const paymentMessage = `${user.price ? `Стоимость: *${user.price}* руб.\n\n` : ""}` +
-            `${user.additionalPaymentInfo ? `Доп. информация: \n${user.additionalPaymentInfo}\n\n` : ""}` +
-            `Реквизиты для оплаты:\n\n${Environment.PAYMENT_DETAILS}`;
+        // const paymentMessage = `${user.price ? `Стоимость: *${user.price}* руб.\n\n` : ""}` +
+        //     `${user.additionalPaymentInfo ? `Доп. информация: \n${user.additionalPaymentInfo}\n\n` : ""}` +
+        //     `Реквизиты для оплаты:\n\n${Environment.PAYMENT_DETAILS}`;
+
+        const paymentMessage = "Раздел оплаты.\nЗдесь вы можете произвести оплату и посмотреть историю платежей.";
 
         try {
             await bot.editMessageText(
@@ -31,7 +41,7 @@ export class Payment extends CallbackCommand {
                     text: paymentMessage,
                     chat_id: chatId,
                     message_id: messageId,
-                    reply_markup: homeMarkup,
+                    reply_markup: replyMarkup,
                     parse_mode: "Markdown",
                     link_preview_options: {
                         is_disabled: true

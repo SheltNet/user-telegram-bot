@@ -2,11 +2,11 @@ import {Environment} from "./environment";
 import WebSocket from "ws";
 import {SocketEventMessage} from "../model/socket-message";
 import {EventKind} from "../model/event-kind";
-import {getPluralsForDays} from "../util/utils";
 import {bot} from "../index";
 import {Menu} from "../callback_command/menu";
-import {Payment} from "../callback_command/payment";
 import {ClientRequest, IncomingMessage} from "http";
+import {formatDaysFull} from "../util/utils";
+import {Prices} from "../callback_command/prices";
 
 export class WSManager {
 
@@ -116,7 +116,7 @@ export class WSManager {
             const msg: SocketEventMessage = JSON.parse(rawMessage.toString());
 
             const menuButton = new Menu().asButton();
-            const paymentButton = new Payment().asButton();
+            const paymentButton = new Prices().asButton();
 
             switch (msg.kind) {
                 case EventKind.Test:
@@ -131,7 +131,7 @@ export class WSManager {
                     const paymentDays = msg.event.days;
                     const paymentMessage = `💸 Необходимо произвести оплату ${
                         paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
-                            `через ${getPluralsForDays(paymentDays)}`
+                            `через ${formatDaysFull(paymentDays)}`
                     }.`;
                     await bot.sendMessage(
                         {

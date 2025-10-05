@@ -22,7 +22,7 @@ export class TextKey extends ChatCommand {
 
         try {
             const user = await Api.getUserByTelegramId(fromId);
-            if (user.status != UserStatus.ACTIVE) {
+            if (!user || user.status != UserStatus.ACTIVE) {
                 console.error(`User with id ${fromId} tried to get key, but his status is ${user.status ?? "UNKNOWN"}`);
                 return;
             }

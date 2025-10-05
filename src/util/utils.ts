@@ -4,13 +4,13 @@ import {CallbackCommand} from "../base/callback-command";
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, User} from "typescript-telegram-bot-api";
 import {Refresh} from "../callback_command/refresh";
 import {Menu} from "../callback_command/menu";
-import {Payment} from "../callback_command/payment";
 import {Info} from "../callback_command/info";
 import {NotificationsSettings} from "../callback_command/notifications-settings";
 import {Settings} from "../callback_command/settings";
 import {UserStatus} from "../model/user-status";
 import {UserDto} from "../model/dto/user";
 import {Key} from "../callback_command/key";
+import {Prices} from "../callback_command/prices";
 
 export const ignore = () => {
 };
@@ -55,7 +55,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     if (user.status == UserStatus.EXPIRED) {
         return {
             inline_keyboard: [
-                [new Payment().asButton()],
+                [new Prices().asButton()],
                 [Refresh.withData(new Menu().data).asButton()]
             ]
         };
@@ -65,7 +65,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     const row: InlineKeyboardButton[] = [new Key().asButton()];
 
     if (user.paymentDay > 0) {
-        row.push(new Payment().asButton());
+        row.push(new Prices().asButton());
     }
 
     inlineKeyboard.push(row);
@@ -92,7 +92,7 @@ export function buildSimpleQuery(message: Message, data?: string, id?: string, f
     };
 }
 
-export function getExpireTimeFull(time: number): string {
+export function getExpireTimeFull(time: Date | string | number): string {
     return new Date(time).toLocaleString("ru-RU", {
         year: "numeric",
         month: "2-digit",
@@ -104,18 +104,130 @@ export function getExpireTimeFull(time: number): string {
     });
 }
 
-export function getPluralsForDays(days: number): string {
-    const mod10 = days % 10;
-    const mod100 = days % 100;
+function toUtc(
+    d: Date | string | number,
+    opts?: { useStartOfDay?: boolean }
+): number {
+    const x = new Date(d);
 
-    if (mod10 === 1 && mod100 !== 11) {
-        return `${days} день`;
-    } else if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) {
-        return `${days} дня`;
+    if (opts?.useStartOfDay) {
+        return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate());
     } else {
-        return `${days} дней`;
+        return Date.UTC(x.getUTCFullYear(),
+            x.getUTCMonth(),
+            x.getUTCDate(),
+            x.getUTCHours(),
+            x.getUTCMinutes(),
+            x.getUTCSeconds(),
+            x.getUTCMilliseconds());
     }
 }
+
+export function diffCalendarDays(
+    a: Date | string | number,
+    b: Date | string | number,
+    opts?: { inclusive?: boolean, useStartOfDay?: boolean }
+): number {
+    const A = toUtc(a, {useStartOfDay: opts?.useStartOfDay});
+    const B = toUtc(b, {useStartOfDay: opts?.useStartOfDay});
+    const diff = Math.round((B - A) / 86_400_000);
+    if (opts?.inclusive) {
+        if (diff === 0) return 1;
+        return diff > 0 ? diff + 1 : diff - 1;
+    }
+    return diff;
+}
+
+export function addMonthsClampedUTC(date: Date, months: number): Date {
+    const y = date.getUTCFullYear();
+    const m = date.getUTCMonth();
+    const d = date.getUTCDate();
+
+    const total = m + months;
+    const targetY = y + Math.floor(total / 12);
+    const targetM = ((total % 12) + 12) % 12;
+
+    const lastDay = new Date(Date.UTC(targetY, targetM + 1, 0)).getUTCDate();
+    const day = Math.min(d, lastDay);
+
+    return new Date(
+        Date.UTC(
+            targetY,
+            targetM,
+            day,
+            date.getUTCHours(),
+            date.getUTCMinutes(),
+            date.getUTCSeconds(),
+            date.getUTCMilliseconds()
+        )
+    );
+}
+
+function mustDate(x: Date | string | number): Date {
+    const d = new Date(x);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid date: " + x);
+    return d;
+}
+
+export function compareDates(
+    a: Date | string | number,
+    b: Date | string | number
+): -1 | 0 | 1 {
+    const A = mustDate(a).getTime();
+    const B = mustDate(b).getTime();
+    return A < B ? -1 : A > B ? 1 : 0;
+}
+
+export const isBefore = (a: Date | string | number, b: Date | string | number) =>
+    compareDates(a, b) < 0;
+export const isAfter = (a: Date | string | number, b: Date | string | number) =>
+    compareDates(a, b) > 0;
+export const isEqual = (a: Date | string | number, b: Date | string | number) =>
+    compareDates(a, b) === 0;
+
+/**
+ * Универсальная русская плюрализация.
+ *
+ * @param n  число (может быть дробным/отрицательным)
+ * @param one  форма для 1 (именит. ед.): "месяц"
+ * @param few  форма для 2–4 (род. ед.): "месяца"
+ * @param many форма для 0, 5–20, 11–14, 25–30... (род. мн.): "месяцев"
+ */
+export function pluralizeRu(
+    n: number,
+    one: string,
+    few: string,
+    many: string,
+): string {
+    const abs = Math.abs(n);
+
+    if (!Number.isFinite(abs)) return many;
+
+    if (!Number.isInteger(abs)) {
+        return few;
+    }
+
+    const i = abs % 100;
+    if (i >= 11 && i <= 14) return many;
+
+    const last = abs % 10;
+    if (last === 1) return one;
+    if (last >= 2 && last <= 4) return few;
+    return many;
+}
+
+export function makeRuPluralFormatter(
+    one: string,
+    few: string,
+    many: string,
+    withN: boolean
+) {
+    return (n: number) => `${withN ? `${n} ` : ""}${pluralizeRu(n, one, few, many)}`;
+}
+
+export const formatMonthsFull = makeRuPluralFormatter("месяц", "месяца", "месяцев", true);
+export const formatDaysFull = makeRuPluralFormatter("день", "дня", "дней", true);
+export const formatDays = makeRuPluralFormatter("день", "дня", "дней", false);
 
 export enum SizeUnit { B, KB, MB, GB, TB, AUTO }
 

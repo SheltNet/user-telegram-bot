@@ -72,4 +72,23 @@ export class Api {
             return Promise.reject(e);
         }
     }
+
+    static async updateUserExpiredAt(
+        userId: string,
+        expiredAt: string
+    ): Promise<boolean> {
+        if (!userId || !expiredAt) return Promise.resolve(false);
+
+        try {
+            const updateUserExpiredAtResponse =
+                await axios.post(`${Environment.BASE_URL}/users/${userId}/expiredAt`,
+                    {expiredAt: expiredAt},
+                    {headers: {"X-API-KEY": Environment.API_KEY}});
+            console.log(updateUserExpiredAtResponse);
+            return Promise.resolve(updateUserExpiredAtResponse.data.response);
+        } catch (e) {
+            console.error(e);
+            return Promise.reject(e);
+        }
+    }
 }

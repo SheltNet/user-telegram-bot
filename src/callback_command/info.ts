@@ -2,7 +2,7 @@ import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescr
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
 import {bot} from "../index";
-import {getExpireTimeFull, humanReadable, ignore} from "../util/utils";
+import {diffCalendarDays, formatDays, getExpireTimeFull, humanReadable, ignore} from "../util/utils";
 import {Api} from "../api/api";
 import {Refresh} from "./refresh";
 
@@ -23,14 +23,23 @@ export class Info extends CallbackCommand {
         try {
             const user = await Api.getUserByTelegramId(fromId);
 
-            const expireTimeText = user.expiredAt ? getExpireTimeFull(user.expiredAt) : null;
+            const expireTimeText = user.expiredAt ? `${getExpireTimeFull(user.expiredAt)}` : null;
+            const daysLeft = user.expiredAt ?
+                diffCalendarDays(
+                    new Date(),
+                    user.expiredAt,
+                    {
+                        inclusive: true,
+                        useStartOfDay: false
+                    }
+                ) : null;
 
             const down = humanReadable(user.download);
             const up = humanReadable(user.upload);
             const total = humanReadable(user.download + user.upload);
 
             const message = "Информация:\n\n" +
-                `${expireTimeText ? `🕛 Ваш ключ действует до *${expireTimeText}*\n\n\n` : ""}` +
+                `${expireTimeText ? `🕛 Ваш ключ будет действовать ещё *${daysLeft}* ${formatDays(daysLeft)} до *${expireTimeText}*\n\n\n` : ""}` +
                 `⏬ Всего скачано: *${down}*\n\n` +
                 `⬆️ Всего выгружено: *${up}*\n\n\n` +
                 `Всего потрачено *${total}* трафика`;

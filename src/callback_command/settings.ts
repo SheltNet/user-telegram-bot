@@ -15,23 +15,24 @@ export class Settings extends CallbackCommand {
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
         const messageId = query.message.message_id;
-        const user = await Api.getUserByTelegramId(fromId);
 
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         const settingsKeyboard: InlineKeyboardButton[][] = [];
 
-        this.getSettings(user).forEach((item) => {
-            settingsKeyboard.push([{
-                text: `${item.title} ${item.enabled ? "✅" : ""}`,
-                callback_data: `${new SettingsChange().data}${item.data}`
-            }]);
-        });
-
-        settingsKeyboard.push([homeButton]);
-
         try {
+            const user = await Api.getUserByTelegramId(fromId);
+
+            this.getSettings(user).forEach((item) => {
+                settingsKeyboard.push([{
+                    text: `${item.title} ${item.enabled ? "✅" : ""}`,
+                    callback_data: `${new SettingsChange().data}${item.data}`
+                }]);
+            });
+
+            settingsKeyboard.push([homeButton]);
+
             const settingsMarkup: InlineKeyboardMarkup = {inline_keyboard: settingsKeyboard};
 
             await bot.editMessageText(
@@ -77,9 +78,9 @@ export class SettingsChange extends CallbackCommand {
         const homeButton: InlineKeyboardButton = new Menu().asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
-        const user = await Api.getUserByTelegramId(fromId);
-
         try {
+            const user = await Api.getUserByTelegramId(fromId);
+
             switch (settingsKey) {
                 case "show_qr_code":
                     await Api.updateUserSettings(

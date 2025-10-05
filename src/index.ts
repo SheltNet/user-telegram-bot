@@ -11,7 +11,6 @@ import {CallbackCommand} from "./base/callback-command";
 import {Refresh} from "./callback_command/refresh";
 import {Menu} from "./callback_command/menu";
 import {TextKey} from "./command/key";
-import {Payment} from "./callback_command/payment";
 import {Info} from "./callback_command/info";
 import {WSManager} from "./common/ws-manager";
 import {CallbackQuery, Message, TelegramBot} from "typescript-telegram-bot-api";
@@ -19,6 +18,13 @@ import {NotificationsSettings} from "./callback_command/notifications-settings";
 import {KeyShow} from "./callback_command/key-show";
 import {ToggleNotificationDay} from "./callback_command/toggle-notification-day";
 import {Settings, SettingsChange} from "./callback_command/settings";
+import {Prices} from "./callback_command/prices";
+import {TextPay} from "./command/pay";
+import {Api} from "./api/api";
+import {UserStatus} from "./model/user-status";
+import {Invoice} from "./callback_command/invoice";
+import {PaymentSuccessful} from "./command/payment-successful";
+import {PaySupport} from "./command/pay-support";
 
 Environment.load();
 
@@ -27,12 +33,21 @@ bot.startPolling().then(() => {
     console.log("Bot started!");
 });
 
+export const monthToStars: [number, number][] = [
+    // [1, 1],
+    [1, 150],
+    // [3, 450],
+    // [6, 900],
+    // [12, 1800]
+];
+
 export const callbackCommands: CallbackCommand[] = [
     new Register(),
     new Refresh(),
     new Menu(),
     new Key(),
-    new Payment(),
+    new Prices(),
+    new Invoice(),
     new Info(),
     new NotificationsSettings(),
     new ToggleNotificationDay(),
@@ -44,6 +59,8 @@ export const chatCommands: ChatCommand[] = [
     new Start(),
     new TextMenu(),
     new TextKey(),
+    new PaySupport(),
+    new TextPay(),
 ];
 
 const dataFile = Environment.DATA_PATH;
@@ -76,6 +93,46 @@ bot.on("message:text", async (msg) => {
     if (await findAndExecuteChatCommand(msg)) {
         return;
     }
+});
+
+bot.on("pre_checkout_query", async (query) => {
+    const fromId = query.from.id;
+
+    try {
+        const user = await Api.getUserByTelegramId(fromId);
+
+        if (!user || [UserStatus.NOT_REGISTERED, UserStatus.BLOCKED].includes(user.status)) {
+            console.error(`User with id ${fromId} tried to invoice payment, but his status is ${user.status ?? "UNKNOWN"}`);
+
+            let errorMessage: string;
+            switch (user.status) {
+                case UserStatus.NOT_REGISTERED:
+                    errorMessage = "Пользователь не может осуществлять оплату.";
+                    break;
+                case UserStatus.BLOCKED:
+                    errorMessage = "Пользователь заблокирован и не может осуществлять оплату.";
+                    break;
+                default:
+                    errorMessage = "";
+                    break;
+            }
+
+            await bot.answerPreCheckoutQuery({pre_checkout_query_id: query.id, ok: false, error_message: errorMessage});
+            return;
+        }
+
+        await bot.answerPreCheckoutQuery({pre_checkout_query_id: query.id, ok: true});
+    } catch (e) {
+        console.error(e);
+    }
+});
+
+bot.on("message:successful_payment", async (msg) => {
+    await new PaymentSuccessful(1).execute(msg);
+});
+
+bot.on("message:refunded_payment", async (msg) => {
+    await bot.sendMessage({chat_id: msg.chat.id, text: "Возврат средств был осуществлён!"});
 });
 
 async function findAndExecuteChatCommand(msg: Message, text?: string): Promise<boolean> {

@@ -35,6 +35,11 @@ export class Start extends ChatCommand {
                     break;
                 case UserStatus.ACTIVE:
                     if (token) {
+                        if (token === "pay") {
+                            // await chatCommands.find(e => e instanceof TextPay).execute(msg);
+                            return;
+                        }
+
                         await this.registerUser(token, msg);
                         return;
                     }

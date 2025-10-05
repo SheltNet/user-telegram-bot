@@ -8,6 +8,7 @@ export class Environment {
     static ADMIN_IDS: number[];
     static LOG_NEW_MESSAGES: boolean;
     static PAYMENT_DETAILS: string;
+    static PAY_SUPPORT: string;
 
     static load() {
         Environment.BOT_TOKEN = process.env.BOT_TOKEN;
@@ -19,5 +20,6 @@ export class Environment {
         Environment.ADMIN_IDS = process.env.ADMIN_IDS.split(",").map(e => parseInt(e.trim(), 10));
         Environment.LOG_NEW_MESSAGES = process.env.LOG_NEW_MESSAGES === "true";
         Environment.PAYMENT_DETAILS = process.env.PAYMENT_DETAILS;
+        Environment.PAY_SUPPORT = process.env.PAY_SUPPORT;
     }
 }

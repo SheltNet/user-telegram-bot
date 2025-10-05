@@ -1,7 +1,7 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
 import {bot} from "../index";
-import {getPluralsForDays, ignore} from "../util/utils";
+import {formatDaysFull, ignore} from "../util/utils";
 import {Menu} from "./menu";
 import {ToggleNotificationDay} from "./toggle-notification-day";
 import {Api} from "../api/api";
@@ -41,7 +41,7 @@ export class NotificationsSettings extends CallbackCommand {
             daysMap.forEach((value, key) => {
                 if (key > 0)
                     daysKeys.push({
-                        text: `${getPluralsForDays(key)}  ${value.picked ? "☑️" : ""}`,
+                        text: `${formatDaysFull(key)}  ${value.picked ? "☑️" : ""}`,
                         callback_data: `${new ToggleNotificationDay().data} ${key}`
                     });
             });
