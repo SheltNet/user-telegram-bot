@@ -28,7 +28,7 @@ export class Menu extends CallbackCommand {
                 case UserStatus.ACTIVE:
                     menuText = "Главное меню.";
                     break;
-                case UserStatus.BLOCKED:
+                case UserStatus.DISABLED:
                     menuText = "Ваш аккаунт заблокирован.";
                     break;
                 case UserStatus.EXPIRED:

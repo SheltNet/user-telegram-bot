@@ -101,7 +101,7 @@ bot.on("pre_checkout_query", async (query) => {
     try {
         const user = await Api.getUserByTelegramId(fromId);
 
-        if (!user || [UserStatus.NOT_REGISTERED, UserStatus.BLOCKED].includes(user.status)) {
+        if (!user || [UserStatus.NOT_REGISTERED, UserStatus.DISABLED].includes(user.status)) {
             console.error(`User with id ${fromId} tried to invoice payment, but his status is ${user.status ?? "UNKNOWN"}`);
 
             let errorMessage: string;
@@ -109,7 +109,7 @@ bot.on("pre_checkout_query", async (query) => {
                 case UserStatus.NOT_REGISTERED:
                     errorMessage = "Пользователь не может осуществлять оплату.";
                     break;
-                case UserStatus.BLOCKED:
+                case UserStatus.DISABLED:
                     errorMessage = "Пользователь заблокирован и не может осуществлять оплату.";
                     break;
                 default:

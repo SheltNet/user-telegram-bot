@@ -22,7 +22,7 @@ export class Prices extends CallbackCommand {
 
         try {
             const user = await Api.getUserByTelegramId(fromId);
-            if (!user || [UserStatus.NOT_REGISTERED, UserStatus.BLOCKED].includes(user.status)) {
+            if (!user || [UserStatus.NOT_REGISTERED, UserStatus.DISABLED].includes(user.status)) {
                 console.error(`User with id ${fromId} tried to invoice payment, but his status is ${user.status ?? "UNKNOWN"}`);
                 return;
             }

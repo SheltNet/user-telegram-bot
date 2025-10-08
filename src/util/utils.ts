@@ -48,7 +48,7 @@ export function searchCallbackCommand(commands: CallbackCommand[], data: string)
 export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     if (user.status == UserStatus.NOT_REGISTERED) return null;
 
-    if (user.status == UserStatus.BLOCKED) {
+    if (user.status == UserStatus.DISABLED) {
         return {inline_keyboard: [[Refresh.withData(new Menu().data).asButton()]]};
     }
 

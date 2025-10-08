@@ -47,7 +47,7 @@ export class Start extends ChatCommand {
                     await bot.sendMessage({chat_id: chatId, text: "Здравствуйте!"});
                     await chatCommands.find(e => e instanceof TextMenu).execute(msg);
                     break;
-                case UserStatus.BLOCKED:
+                case UserStatus.DISABLED:
                     await chatCommands.find(e => e instanceof TextMenu).execute(msg);
                     break;
                 case UserStatus.EXPIRED:
