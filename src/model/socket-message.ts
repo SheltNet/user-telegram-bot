@@ -16,9 +16,9 @@ export interface BaseSocketMessage {
 export type Event = TestEvent | PaymentEvent | TechnicalEvent;
 
 export type SocketEventMessage =
-    | { kind: EventKind.Test, event: TestEvent }
-    | { kind: EventKind.Payment, event: PaymentEvent }
-    | { kind: EventKind.PaymentChange, event: PaymentChangeEvent }
-    | { kind: EventKind.Technical, event: TechnicalEvent }
-    | { kind: EventKind.Warning, event: WarningEvent }
-    | { kind: EventKind.Feature, event: FeatureEvent };
+    | { kind: EventKind.TEST, event: TestEvent }
+    | { kind: EventKind.PAYMENT, event: PaymentEvent }
+    | { kind: EventKind.PAYMENT_CHANGE, event: PaymentChangeEvent }
+    | { kind: EventKind.TECHNICAL, event: TechnicalEvent }
+    | { kind: EventKind.WARNING, event: WarningEvent }
+    | { kind: EventKind.FEATURE, event: FeatureEvent };

@@ -119,7 +119,7 @@ export class WSManager {
             const paymentButton = new Prices().asButton();
 
             switch (msg.kind) {
-                case EventKind.Test:
+                case EventKind.TEST:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -127,7 +127,7 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Payment:
+                case EventKind.PAYMENT:
                     const paymentDays = msg.event.days;
                     const paymentMessage = `💸 Необходимо произвести оплату ${
                         paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
@@ -146,7 +146,7 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.PaymentChange:
+                case EventKind.PAYMENT_CHANGE:
                     await bot.sendMessage({
                             chat_id: msg.event.userId,
                             text: msg.event.message,
@@ -159,7 +159,7 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Technical:
+                case EventKind.TECHNICAL:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -167,7 +167,7 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Warning:
+                case EventKind.WARNING:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -175,12 +175,11 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Feature:
+                case EventKind.FEATURE:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
-                            text: msg.event.message,
-                            reply_markup: {inline_keyboard: [[menuButton]]}
+                            text: msg.event.message
                         }
                     ).catch(console.error);
                     break;

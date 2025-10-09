@@ -1,10 +1,10 @@
 export enum EventKind {
-    Test = "test",
-    Payment = "payment",
-    PaymentChange = "payment_change",
-    Technical = "technical",
-    Warning = "warning",
-    Feature = "feature",
+    TEST = "TEST",
+    PAYMENT = "PAYMENT",
+    PAYMENT_CHANGE = "PAYMENT_CHANGE",
+    TECHNICAL = "TECHNICAL",
+    WARNING = "WARNING",
+    FEATURE = "FEATURE"
 }
 
 export interface TestEvent {
