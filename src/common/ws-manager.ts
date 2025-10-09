@@ -86,11 +86,11 @@ export class WSManager {
         });
 
         ws.on("ping", async (data: Buffer) => {
-            console.log("WebSocket ping: %s", data);
+            // console.log("WebSocket ping: %s", data);
         });
 
         ws.on("pong", async (data: Buffer) => {
-            console.log("WebSocket pong: %s", data);
+            // console.log("WebSocket pong: %s", data);
             this.isAlive = true;
         });
 
