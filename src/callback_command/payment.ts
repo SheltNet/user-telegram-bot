@@ -29,10 +29,6 @@ export class Payment extends CallbackCommand {
             ]
         };
 
-        // const paymentMessage = `${user.price ? `Стоимость: *${user.price}* руб.\n\n` : ""}` +
-        //     `${user.additionalPaymentInfo ? `Доп. информация: \n${user.additionalPaymentInfo}\n\n` : ""}` +
-        //     `Реквизиты для оплаты:\n\n${Environment.PAYMENT_DETAILS}`;
-
         const paymentMessage = "Раздел оплаты.\nЗдесь вы можете произвести оплату и посмотреть историю платежей.";
 
         try {

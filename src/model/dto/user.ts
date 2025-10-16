@@ -15,7 +15,6 @@ export interface UserDto {
     paying: boolean;
     notifyDays?: string;
     showQrCode: boolean;
-    additionalPaymentInfo?: string;
 }
 
 export interface UserRegisteredResponse {
