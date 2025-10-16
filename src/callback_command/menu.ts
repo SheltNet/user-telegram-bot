@@ -51,7 +51,7 @@ export class Menu extends CallbackCommand {
                         message_id: query.message.message_id,
                         parse_mode: "Markdown"
                     }
-                ).catch(ignore);
+                ).catch(console.error);
             } else {
                 await bot.deleteMessage({chat_id: chatId, message_id: query.message.message_id}).catch(ignore);
                 await bot.sendMessage({chat_id: chatId, text: "Главное меню", reply_markup: replyMarkup});

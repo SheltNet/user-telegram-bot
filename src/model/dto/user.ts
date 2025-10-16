@@ -12,10 +12,9 @@ export interface UserDto {
     totalTraffic?: number;
     download: number;
     upload: number;
-    paymentDay: number;
+    paying: boolean;
     notifyDays?: string;
     showQrCode: boolean;
-    price?: number;
     additionalPaymentInfo?: string;
 }
 

@@ -30,7 +30,7 @@ export class ToggleNotificationDay extends CallbackCommand {
             if (value.picked) pickedDays.push(key);
         });
 
-        const stringDays = pickedDays.join(",");
+        const stringDays = pickedDays.length === 0 ? null : pickedDays.join(",");
 
         try {
             const user = await Api.getUserByTelegramId(fromId);

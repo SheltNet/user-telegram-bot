@@ -64,17 +64,18 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     const inlineKeyboard: InlineKeyboardButton[][] = [];
     const row: InlineKeyboardButton[] = [new Key().asButton()];
 
-    if (user.paymentDay > 0) {
+    if (user.paying) {
         row.push(new Prices().asButton());
     }
 
     inlineKeyboard.push(row);
 
-    if (user.paymentDay > 0) {
+    if (user.paying) {
         inlineKeyboard.push([new NotificationsSettings().asButton()]);
     }
 
     inlineKeyboard.push([new Info().asButton()]);
+    inlineKeyboard.push([{text: "📚 Инструкции", web_app: {url: "https://ss.mlgt.ru"}}]);
     inlineKeyboard.push([new Settings().asButton()]);
 
     inlineKeyboard.push([Refresh.withData(new Menu().data).asButton()]);
