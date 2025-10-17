@@ -11,6 +11,7 @@ import {UserStatus} from "../model/user-status";
 import {UserDto} from "../model/dto/user";
 import {Key} from "../callback_command/key";
 import {Prices} from "../callback_command/prices";
+import {Environment} from "../common/environment";
 
 export const ignore = () => {
 };
@@ -75,7 +76,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     }
 
     inlineKeyboard.push([new Info().asButton()]);
-    inlineKeyboard.push([{text: "📚 Инструкции", web_app: {url: "http://192.168.1.152:5173"}}]);
+    inlineKeyboard.push([{text: "📚 Инструкции", web_app: {url: Environment.APPS_URL}}]);
     inlineKeyboard.push([new Settings().asButton()]);
 
     inlineKeyboard.push([Refresh.withData(new Menu().data).asButton()]);
