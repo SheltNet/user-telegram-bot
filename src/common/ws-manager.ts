@@ -129,7 +129,7 @@ export class WSManager {
                     break;
                 case EventKind.EXPIRATION:
                     const paymentDays = msg.event.days;
-                    const paymentMessage = `⚠️ Ваш конфиг истечёт ${
+                    const paymentMessage = `⚠️ Ваша подписка истечёт ${
                         paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
                             `через ${formatDaysFull(paymentDays)}`
                     }.`;

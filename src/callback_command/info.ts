@@ -39,7 +39,7 @@ export class Info extends CallbackCommand {
             const total = humanReadable(user.download + user.upload);
 
             const message = "Информация:\n\n" +
-                `${expireTimeText ? `🕛 Ваш ключ будет действовать ещё *${daysLeft}* ${formatDays(daysLeft)} до *${expireTimeText}*\n\n\n` : ""}` +
+                `${expireTimeText ? `🕛 Ваша подписка будет действовать ещё *${daysLeft}* ${formatDays(daysLeft)} до *${expireTimeText}*\n\n\n` : ""}` +
                 `⏬ Всего скачано: *${down}*\n\n` +
                 `⬆️ Всего выгружено: *${up}*\n\n\n` +
                 `Всего потрачено *${total}* трафика`;
