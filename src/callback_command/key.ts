@@ -80,7 +80,7 @@ export class Key extends CallbackCommand {
                 this.keysToHide.push([fromId, chatId, query.message.message_id]);
 
                 setTimeout(async () => {
-                    if (!this.keysToHide.includes([fromId, chatId, query.message.message_id])) {
+                    if (!this.keysToHide.find(e => e[0] === fromId && e[1] === chatId && e[2] === query.message.message_id)) {
                         return;
                     }
 
@@ -116,7 +116,7 @@ export class Key extends CallbackCommand {
                 this.keysToHide.push([fromId, chatId, query.message.message_id]);
 
                 setTimeout(async () => {
-                    if (!this.keysToHide.includes([fromId, chatId, query.message.message_id])) {
+                    if (!this.keysToHide.find(e => e[0] === fromId && e[1] === chatId && e[2] === query.message.message_id)) {
                         return;
                     }
 
