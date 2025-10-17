@@ -70,7 +70,7 @@ export class PaymentSuccessful {
             }
         ) : null;
 
-        const text = `Оплата была успешно проведена!${user.expiredAt ? `\nВаш конфиг был продлён на *${extendDays}* ${formatDays(extendDays)}, до *${newExpiredDateString}*` : ""}`;
+        const text = `Оплата была успешно проведена!${user.expiredAt ? `\nВаша подписка была продлена на *${extendDays}* ${formatDays(extendDays)}, до *${newExpiredDateString}*` : ""}`;
 
         try {
             await bot.sendMessage({
