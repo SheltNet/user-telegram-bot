@@ -2,7 +2,7 @@ import {
     EventKind,
     FeatureEvent,
     PaymentChangeEvent,
-    PaymentEvent,
+    ExpirationEvent,
     TechnicalEvent,
     TestEvent,
     WarningEvent
@@ -13,11 +13,11 @@ export interface BaseSocketMessage {
     event: Event;
 }
 
-export type Event = TestEvent | PaymentEvent | TechnicalEvent;
+export type Event = TestEvent | ExpirationEvent | TechnicalEvent;
 
 export type SocketEventMessage =
     | { kind: EventKind.TEST, event: TestEvent }
-    | { kind: EventKind.PAYMENT, event: PaymentEvent }
+    | { kind: EventKind.EXPIRATION, event: ExpirationEvent }
     | { kind: EventKind.PAYMENT_CHANGE, event: PaymentChangeEvent }
     | { kind: EventKind.TECHNICAL, event: TechnicalEvent }
     | { kind: EventKind.WARNING, event: WarningEvent }

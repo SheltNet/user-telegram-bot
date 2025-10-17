@@ -127,9 +127,9 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.PAYMENT:
+                case EventKind.EXPIRATION:
                     const paymentDays = msg.event.days;
-                    const paymentMessage = `💸 Необходимо произвести оплату ${
+                    const paymentMessage = `⚠️ Ваш конфиг истечёт ${
                         paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
                             `через ${formatDaysFull(paymentDays)}`
                     }.`;
