@@ -40,10 +40,9 @@ export class PaymentSuccessful {
             isBefore(user.expiredAt, currentDate) ? currentDate : user.expiredAt
             : null;
 
-        const isSuccessfulUpdated = await Api.updateUserExpiredAt(
-            user.id,
-            addMonthsClampedUTC(new Date(oldExpiredDate), this.monthsToExtend).toISOString()
-        );
+        const clamped = addMonthsClampedUTC(new Date(oldExpiredDate), this.monthsToExtend);
+        const clampedIso = clamped.toISOString();
+        const isSuccessfulUpdated = await Api.updateUserExpiredAt(user.id,clampedIso);
 
         if (!isSuccessfulUpdated) {
             try {
