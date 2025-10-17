@@ -28,7 +28,7 @@ import {PaySupport} from "./command/pay-support";
 
 Environment.load();
 
-export const bot = new TelegramBot({botToken: Environment.BOT_TOKEN});
+export const bot = new TelegramBot({botToken: Environment.BOT_TOKEN, testEnvironment: Environment.TEST_ENVIRONMENT});
 bot.startPolling().then(() => {
     console.log("Bot started!");
 });

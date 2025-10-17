@@ -9,6 +9,7 @@ export class Environment {
     static LOG_NEW_MESSAGES: boolean;
     static PAYMENT_DETAILS: string;
     static PAY_SUPPORT: string;
+    static TEST_ENVIRONMENT: boolean;
 
     static load() {
         Environment.BOT_TOKEN = process.env.BOT_TOKEN;
@@ -21,5 +22,6 @@ export class Environment {
         Environment.LOG_NEW_MESSAGES = process.env.LOG_NEW_MESSAGES === "true";
         Environment.PAYMENT_DETAILS = process.env.PAYMENT_DETAILS;
         Environment.PAY_SUPPORT = process.env.PAY_SUPPORT;
+        Environment.TEST_ENVIRONMENT = process.env.TEST_ENVIRONMENT === "true";
     }
 }

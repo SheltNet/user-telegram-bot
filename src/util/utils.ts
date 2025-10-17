@@ -75,7 +75,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     }
 
     inlineKeyboard.push([new Info().asButton()]);
-    inlineKeyboard.push([{text: "📚 Инструкции", web_app: {url: "https://ss.mlgt.ru"}}]);
+    inlineKeyboard.push([{text: "📚 Инструкции", web_app: {url: "http://192.168.1.152:5173"}}]);
     inlineKeyboard.push([new Settings().asButton()]);
 
     inlineKeyboard.push([Refresh.withData(new Menu().data).asButton()]);
