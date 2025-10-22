@@ -95,7 +95,7 @@ export class Key extends CallbackCommand {
                             ]
                         }
                     }).catch(ignore);
-                }, 60 * 1000);
+                }, Environment.KEY_VISIBLE_TIME_SECONDS * 1000);
             } else {
                 await bot.editMessageText(
                     {
@@ -131,7 +131,7 @@ export class Key extends CallbackCommand {
                             ]
                         }
                     }).catch(ignore);
-                }, 60 * 1000);
+                }, Environment.KEY_VISIBLE_TIME_SECONDS * 1000);
             }
         } catch (e) {
             console.error(e);

@@ -11,6 +11,7 @@ export class Environment {
     static PAY_SUPPORT: string;
     static TEST_ENVIRONMENT: boolean;
     static APPS_URL: string;
+    static KEY_VISIBLE_TIME_SECONDS: number;
 
     static load() {
         Environment.BOT_TOKEN = process.env.BOT_TOKEN;
@@ -25,5 +26,6 @@ export class Environment {
         Environment.PAY_SUPPORT = process.env.PAY_SUPPORT;
         Environment.TEST_ENVIRONMENT = process.env.TEST_ENVIRONMENT === "true";
         Environment.APPS_URL = process.env.APPS_URL;
+        Environment.KEY_VISIBLE_TIME_SECONDS = Number(process.env.KEY_VISIBLE_TIME_SECONDS || 30);
     }
 }
