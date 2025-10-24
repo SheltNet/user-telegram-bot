@@ -1,3 +1,5 @@
+import * as path from "node:path";
+
 export class Environment {
     static BOT_TOKEN: string;
     static API_KEY: string;
@@ -17,7 +19,7 @@ export class Environment {
         Environment.BOT_TOKEN = process.env.BOT_TOKEN;
         Environment.API_KEY = process.env.API_KEY;
         Environment.IS_DOCKER = process.env.IS_DOCKER == "true";
-        Environment.DATA_PATH = Environment.IS_DOCKER ? "/config/data" : "data";
+        Environment.DATA_PATH = Environment.IS_DOCKER ? path.join("", "config", "data") : "data";
         Environment.BASE_URL = process.env.BASE_URL;
         Environment.WS_URL = process.env.WS_URL;
         Environment.ADMIN_IDS = process.env.ADMIN_IDS.split(",").map(e => parseInt(e.trim(), 10));

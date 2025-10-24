@@ -3,7 +3,7 @@ import {ignore} from "../util/utils";
 import {Api} from "../api/api";
 import {createCanvas} from "canvas";
 import QRCode from "qrcode";
-import {bot} from "../index";
+import {bot, getKeyHiddenPhoto} from "../index";
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
 import {Cancel} from "./cancel";
@@ -84,17 +84,36 @@ export class Key extends CallbackCommand {
                         return;
                     }
 
-                    await bot.editMessageCaption({
-                        chat_id: chatId,
-                        message_id: query.message.message_id,
-                        caption: "Ключ был скрыт.",
-                        reply_markup: {
-                            inline_keyboard: [
-                                [new KeyShow().asButton()],
-                                [homeButton],
-                            ]
-                        }
-                    }).catch(ignore);
+                    const keyHiddenPhoto = getKeyHiddenPhoto();
+                    if (keyHiddenPhoto) {
+                        await bot.editMessageMedia({
+                            chat_id: chatId,
+                            message_id: query.message.message_id,
+                            media: {
+                                type: "photo",
+                                media: keyHiddenPhoto,
+                                caption: "Ключ был скрыт."
+                            },
+                            reply_markup: {
+                                inline_keyboard: [
+                                    [new KeyShow().asButton()],
+                                    [homeButton],
+                                ]
+                            }
+                        }).catch(ignore);
+                    } else {
+                        await bot.editMessageCaption({
+                            chat_id: chatId,
+                            message_id: query.message.message_id,
+                            caption: "Ключ был скрыт.",
+                            reply_markup: {
+                                inline_keyboard: [
+                                    [new KeyShow().asButton()],
+                                    [homeButton],
+                                ]
+                            }
+                        }).catch(ignore);
+                    }
                 }, Environment.KEY_VISIBLE_TIME_SECONDS * 1000);
             } else {
                 await bot.editMessageText(
@@ -150,12 +169,9 @@ export class Key extends CallbackCommand {
         const fromId = query.from.id;
         const chatId = query.message.chat.id;
         const messageId = query.message.message_id;
-
-        const obj: KeyToHide = [fromId, chatId, messageId];
-
-        const objIndex = this.keysToHide.indexOf(obj);
-        if (objIndex != -1) {
-            this.keysToHide.splice(objIndex, 1);
+        const index = this.keysToHide.findIndex(e => e[0] === fromId && e[1] === chatId && e[2] === messageId);
+        if (index !== -1) {
+            this.keysToHide.splice(index, 1);
         }
     }
 }

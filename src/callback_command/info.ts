@@ -1,7 +1,7 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
-import {bot} from "../index";
+import {bot, getInfoPhoto} from "../index";
 import {diffCalendarDays, formatDays, getExpireTimeFull, humanReadable, ignore} from "../util/utils";
 import {Api} from "../api/api";
 import {Refresh} from "./refresh";
@@ -42,7 +42,23 @@ export class Info extends CallbackCommand {
                 `${expireTimeText ? `🕛 Ваша подписка будет действовать ещё *${daysLeft}* ${formatDays(daysLeft)} до *${expireTimeText}*\n\n\n` : ""}` +
                 `⏬ Всего скачано: *${down}*\n\n` +
                 `⬆️ Всего выгружено: *${up}*\n\n\n` +
-                `Всего потрачено *${total}* трафика`;
+                `Всего потрачено *${total}* трафика.`;
+
+            const infoPhoto = getInfoPhoto();
+            if (infoPhoto && "caption" in query.message && "photo" in query.message) {
+                await bot.editMessageMedia({
+                    chat_id: chatId,
+                    message_id: messageId,
+                    reply_markup: fullMarkup,
+                    media: {
+                        type: "photo",
+                        media: infoPhoto,
+                        caption: message,
+                        parse_mode: "Markdown"
+                    }
+                });
+                return;
+            }
 
             await bot.editMessageText(
                 {

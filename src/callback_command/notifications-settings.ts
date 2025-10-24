@@ -1,6 +1,6 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
-import {bot} from "../index";
+import {bot, getNotificationsPhoto} from "../index";
 import {formatDaysFull, ignore} from "../util/utils";
 import {Menu} from "./menu";
 import {ToggleNotificationDay} from "./toggle-notification-day";
@@ -74,13 +74,27 @@ export class NotificationsSettings extends CallbackCommand {
 
             const daysMarkup: InlineKeyboardMarkup = {inline_keyboard: daysKeyboard};
 
+            const notificationsPhoto = getNotificationsPhoto();
+            if (notificationsPhoto && "caption" in query.message && "photo" in query.message) {
+                await bot.editMessageMedia({
+                    chat_id: chatId,
+                    message_id: messageId,
+                    reply_markup: daysMarkup,
+                    media: {
+                        type: "photo",
+                        media: notificationsPhoto,
+                        caption: "Выберите, за сколько дней напоминать об оплате."
+                    }
+                });
+                return;
+            }
+
             await bot.editMessageText(
                 {
                     text: "Выберите, за сколько дней напоминать об оплате.",
                     chat_id: chatId,
                     message_id: messageId,
-                    reply_markup: daysMarkup,
-                    parse_mode: "Markdown",
+                    reply_markup: daysMarkup
                 }
             ).catch(ignore);
         } catch (e) {

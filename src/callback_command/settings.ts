@@ -1,7 +1,7 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
 import {Menu} from "./menu";
-import {bot, callbackCommands} from "../index";
+import {bot, callbackCommands, getSettingsPhoto} from "../index";
 import {buildSimpleQuery, ignore} from "../util/utils";
 import {Api} from "../api/api";
 import {UserDto} from "../model/dto/user";
@@ -35,13 +35,27 @@ export class Settings extends CallbackCommand {
 
             const settingsMarkup: InlineKeyboardMarkup = {inline_keyboard: settingsKeyboard};
 
-            await bot.editMessageText(
-                {
-                    text: "Настройки",
+            const settingsPhoto = getSettingsPhoto();
+            if (settingsPhoto && "caption" in query.message && "photo" in query.message) {
+                await bot.editMessageMedia({
                     chat_id: chatId,
                     message_id: messageId,
                     reply_markup: settingsMarkup,
-                    parse_mode: "Markdown",
+                    media: {
+                        type: "photo",
+                        media: settingsPhoto,
+                        caption: "Настройки."
+                    }
+                });
+                return;
+            }
+
+            await bot.editMessageText(
+                {
+                    text: "Настройки.",
+                    chat_id: chatId,
+                    message_id: messageId,
+                    reply_markup: settingsMarkup
                 }
             ).catch(ignore);
         } catch (e) {
