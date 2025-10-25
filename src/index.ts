@@ -62,7 +62,8 @@ export const chatCommands: ChatCommand[] = [
     new TextPay(),
 ];
 
-const dataFile = Environment.DATA_PATH;
+// const dataFile = Environment.DATA_PATH;
+const dataFile = "data";
 console.log(`dataFile: ${dataFile}`);
 if (!fs.existsSync(dataFile)) {
     fs.mkdirSync(dataFile);
