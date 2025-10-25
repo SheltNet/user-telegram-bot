@@ -9,7 +9,7 @@ COPY . .
 RUN bun run build
 
 # ---- runtime ----
-FROM oven/bun:alpine
+FROM oven/bun:alpine AS runner
 
 ENV NODE_ENV=production
 ENV IS_DOCKER=true

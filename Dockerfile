@@ -1,5 +1,5 @@
 # ---- build ----
-FROM node:lts AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # ---- runtime ----
-FROM node:lts-slim
+FROM node:22-alpine AS runner
 
 ENV NODE_ENV=production
 ENV IS_DOCKER=true
