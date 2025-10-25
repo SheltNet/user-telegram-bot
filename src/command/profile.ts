@@ -3,13 +3,13 @@ import {ChatCommand} from "../base/chat-command";
 import {Menu} from "../callback_command/menu";
 import {buildSimpleQuery, ignore} from "../util/utils";
 import {bot, callbackCommands} from "../index";
-import {Key} from "../callback_command/key";
+import {Profile} from "../callback_command/profile";
 import {Cancel} from "../callback_command/cancel";
 import {Api} from "../api/api";
 import {UserStatus} from "../model/user-status";
 
-export class TextKey extends ChatCommand {
-    regexp = /\/key/;
+export class TextProfile extends ChatCommand {
+    regexp = /\/profile/;
 
     async execute(msg: Message): Promise<void> {
         const chatId = msg.chat.id;
@@ -33,7 +33,7 @@ export class TextKey extends ChatCommand {
                     reply_markup: cancelMarkup
                 }
             );
-            await callbackCommands.find(e => e instanceof Key).execute(buildSimpleQuery(waitMessage, null, null, msg.from));
+            await callbackCommands.find(e => e instanceof Profile).execute(buildSimpleQuery(waitMessage, null, null, msg.from));
         } catch (e) {
             console.error(e);
             await bot.sendMessage({

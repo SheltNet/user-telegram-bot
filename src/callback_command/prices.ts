@@ -8,7 +8,7 @@ import {UserStatus} from "../model/user-status";
 
 export class Prices extends CallbackCommand {
     data = "/prices";
-    text = "💸 Оплатить";
+    text = "💸 Оплата";
 
     async execute(query: CallbackQuery): Promise<void> {
         const chatId = query.message.chat.id;

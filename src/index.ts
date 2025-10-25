@@ -5,17 +5,15 @@ import {searchCallbackCommand, searchChatCommand} from "./util/utils";
 import {ChatCommand} from "./base/chat-command";
 import {Register} from "./callback_command/register";
 import {Start} from "./command/start";
-import {Key} from "./callback_command/key";
+import {Profile} from "./callback_command/profile";
 import {TextMenu} from "./command/menu";
 import {CallbackCommand} from "./base/callback-command";
 import {Refresh} from "./callback_command/refresh";
 import {Menu} from "./callback_command/menu";
-import {TextKey} from "./command/key";
-import {Info} from "./callback_command/info";
+import {TextProfile} from "./command/profile";
 import {WSManager} from "./common/ws-manager";
 import {CallbackQuery, Message, TelegramBot} from "typescript-telegram-bot-api";
 import {NotificationsSettings} from "./callback_command/notifications-settings";
-import {KeyShow} from "./callback_command/key-show";
 import {ToggleNotificationDay} from "./callback_command/toggle-notification-day";
 import {Settings, SettingsChange} from "./callback_command/settings";
 import {Prices} from "./callback_command/prices";
@@ -26,6 +24,7 @@ import {Invoice} from "./callback_command/invoice";
 import {PaymentSuccessful} from "./command/payment-successful";
 import {PaySupport} from "./command/pay-support";
 import * as path from "node:path";
+import {Information} from "./callback_command/information";
 
 Environment.load();
 
@@ -46,20 +45,19 @@ export const callbackCommands: CallbackCommand[] = [
     new Register(),
     new Refresh(),
     new Menu(),
-    new Key(),
+    new Profile(),
     new Prices(),
     new Invoice(),
-    new Info(),
     new NotificationsSettings(),
     new ToggleNotificationDay(),
-    new KeyShow(),
     new Settings(),
-    new SettingsChange()
+    new SettingsChange(),
+    new Information()
 ];
 export const chatCommands: ChatCommand[] = [
     new Start(),
     new TextMenu(),
-    new TextKey(),
+    new TextProfile(),
     new PaySupport(),
     new TextPay(),
 ];
@@ -71,7 +69,7 @@ if (!fs.existsSync(dataFile)) {
 }
 
 export const getMenuPhoto = () => readSilent(path.join(dataFile, "menu.webp"));
-export const getKeyHiddenPhoto = () => readSilent(path.join(dataFile, "key_hidden.webp"));
+// export const getKeyHiddenPhoto = () => readSilent(path.join(dataFile, "key_hidden.webp"));
 export const getInfoPhoto = () => readSilent(path.join(dataFile, "info.webp"));
 export const getSettingsPhoto = () => readSilent(path.join(dataFile, "settings.webp"));
 export const getNotificationsPhoto = () => readSilent(path.join(dataFile, "notifications.webp"));
@@ -81,7 +79,8 @@ const readSilent = (path: string) => {
     try {
         return fs.readFileSync(path);
         // eslint-disable-next-line no-unused-vars,@typescript-eslint/no-unused-vars
-    } catch (ignored){ /* empty */ }
+    } catch (ignored) { /* empty */
+    }
 };
 
 const wsManager = WSManager.get();
@@ -178,7 +177,7 @@ async function findAndExecuteCallbackCommand(query: CallbackQuery): Promise<void
     if (!command) return;
 
     if (command instanceof Menu) {
-        callbackCommands.find(e => e instanceof Key).checkForListeners(query);
+        callbackCommands.find(e => e instanceof Profile).checkForListeners(query);
     }
 
     const requirements = command.requirements;

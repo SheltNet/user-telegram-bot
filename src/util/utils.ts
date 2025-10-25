@@ -4,16 +4,23 @@ import {CallbackCommand} from "../base/callback-command";
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, User} from "typescript-telegram-bot-api";
 import {Refresh} from "../callback_command/refresh";
 import {Menu} from "../callback_command/menu";
-import {Info} from "../callback_command/info";
 import {NotificationsSettings} from "../callback_command/notifications-settings";
 import {Settings} from "../callback_command/settings";
 import {UserStatus} from "../model/user-status";
 import {UserDto} from "../model/dto/user";
-import {Key} from "../callback_command/key";
+import {Profile} from "../callback_command/profile";
 import {Prices} from "../callback_command/prices";
 import {Environment} from "../common/environment";
+import {Information} from "../callback_command/information";
+import {TelegramError} from "typescript-telegram-bot-api/dist/errors";
 
 export const ignore = () => {
+};
+
+export const ignoreIfNotChanged = (e: Error | TelegramError) => {
+    if (!(e instanceof TelegramError && e?.response?.description?.startsWith("Bad Request: message is not modified"))) {
+        throw e;
+    }
 };
 
 export async function getUserState(fromId: number): Promise<UserStatus> {
@@ -63,7 +70,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     }
 
     const inlineKeyboard: InlineKeyboardButton[][] = [];
-    const row: InlineKeyboardButton[] = [new Key().asButton()];
+    const row: InlineKeyboardButton[] = [new Profile().asButton()];
 
     if (user.paying) {
         row.push(new Prices().asButton());
@@ -75,8 +82,8 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
         inlineKeyboard.push([new NotificationsSettings().asButton()]);
     }
 
-    inlineKeyboard.push([new Info().asButton()]);
-    inlineKeyboard.push([{text: "📚 Инструкции", web_app: {url: Environment.APPS_URL}}]);
+    inlineKeyboard.push([new Information().asButton()]);
+    inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
     inlineKeyboard.push([new Settings().asButton()]);
 
     inlineKeyboard.push([Refresh.withData(new Menu().data).asButton()]);

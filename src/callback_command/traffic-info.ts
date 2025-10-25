@@ -6,10 +6,10 @@ import {diffCalendarDays, formatDays, getExpireTimeFull, humanReadable, ignore} 
 import {Api} from "../api/api";
 import {Refresh} from "./refresh";
 
-export class Info extends CallbackCommand {
+export class TrafficInfo extends CallbackCommand {
 
-    text = "📊 Информация";
-    data = "/info";
+    text = "📊 Трафик";
+    data = "/traffic";
 
     async execute(query: CallbackQuery): Promise<void> {
         const chatId = query.message.chat.id;
