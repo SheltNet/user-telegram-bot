@@ -1,0 +1,24 @@
+# ---- build ----
+FROM oven/bun:alpine AS builder
+WORKDIR /app
+
+COPY package*.json ./
+RUN bun ci
+
+COPY . .
+RUN bun run build
+
+# ---- runtime ----
+FROM oven/bun:alpine
+
+ENV NODE_ENV=production
+ENV IS_DOCKER=true
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN bun ci --production
+
+COPY --from=builder /app/dist ./dist
+
+CMD [ "bun", "run", "dist/index.js" ]
