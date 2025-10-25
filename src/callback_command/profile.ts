@@ -100,61 +100,14 @@ export class Profile extends CallbackCommand {
                             type: "photo",
                             media: canvas.toBuffer(),
                             has_spoiler: true,
-                            parse_mode: "Markdown",
                             caption: fullMessage,
-                            caption_entities: [
-                                {
-                                    type: "spoiler",
-                                    offset: startText.length + subPrefix.length,
-                                    length: sub.length,
-                                }
-                            ],
-
+                            parse_mode: "Markdown"
                         },
                         reply_markup: fullMarkup,
                         chat_id: chatId,
                         message_id: query.message.message_id,
                     }
                 );
-
-                // this.keysToHide.push([fromId, chatId, query.message.message_id]);
-                //
-                // setTimeout(async () => {
-                //     if (!this.keysToHide.find(e => e[0] === fromId && e[1] === chatId && e[2] === query.message.message_id)) {
-                //         return;
-                //     }
-                //
-                //     const keyHiddenPhoto = getKeyHiddenPhoto();
-                //     if (keyHiddenPhoto) {
-                //         await bot.editMessageMedia({
-                //             chat_id: chatId,
-                //             message_id: query.message.message_id,
-                //             media: {
-                //                 type: "photo",
-                //                 media: keyHiddenPhoto,
-                //                 caption: "Подписка была скрыта."
-                //             },
-                //             reply_markup: {
-                //                 inline_keyboard: [
-                //                     [new KeyShow().asButton()],
-                //                     [homeButton],
-                //                 ]
-                //             }
-                //         }).catch(ignore);
-                //     } else {
-                //         await bot.editMessageCaption({
-                //             chat_id: chatId,
-                //             message_id: query.message.message_id,
-                //             caption: "Подписка была скрыта.",
-                //             reply_markup: {
-                //                 inline_keyboard: [
-                //                     [new KeyShow().asButton()],
-                //                     [homeButton],
-                //                 ]
-                //             }
-                //         }).catch(ignore);
-                //     }
-                // }, Environment.KEY_VISIBLE_TIME_SECONDS * 1000);
             } else {
                 await bot.editMessageText(
                     {
@@ -165,26 +118,6 @@ export class Profile extends CallbackCommand {
                         parse_mode: "Markdown"
                     }
                 ).catch(ignoreIfNotChanged);
-
-                // this.keysToHide.push([fromId, chatId, query.message.message_id]);
-                //
-                // setTimeout(async () => {
-                //     if (!this.keysToHide.find(e => e[0] === fromId && e[1] === chatId && e[2] === query.message.message_id)) {
-                //         return;
-                //     }
-                //
-                //     await bot.editMessageText({
-                //         chat_id: chatId,
-                //         message_id: query.message.message_id,
-                //         text: "Подписка была скрыта.",
-                //         reply_markup: {
-                //             inline_keyboard: [
-                //                 [new KeyShow().asButton()],
-                //                 [homeButton],
-                //             ]
-                //         }
-                //     }).catch(ignore);
-                // }, Environment.KEY_VISIBLE_TIME_SECONDS * 1000);
             }
         } catch (e) {
             console.error(e);
