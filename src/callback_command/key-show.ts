@@ -6,7 +6,7 @@ import {Key} from "./key";
 
 export class KeyShow extends CallbackCommand {
 
-    text = "👁️ Показать ключ";
+    text = "👁️ Показать подписку";
     data = "/key_show";
 
     async execute(query: CallbackQuery): Promise<void> {

@@ -15,7 +15,7 @@ type KeyToHide = [number, number, number];
 
 export class Key extends CallbackCommand {
 
-    text = "🔑 Ключ";
+    text = "🔑 Подписка";
     data = "/key";
 
     keysToHide: KeyToHide[] = [];
@@ -49,7 +49,7 @@ export class Key extends CallbackCommand {
 
             const sub = `${Environment.BASE_URL}/sub/${user.id}`;
 
-            const startText = "Ваш ключ: ";
+            const startText = "Ваша подписка: ";
             const fullMessage = `${startText}${sub}`;
 
             if (user.showQrCode) {
@@ -92,7 +92,7 @@ export class Key extends CallbackCommand {
                             media: {
                                 type: "photo",
                                 media: keyHiddenPhoto,
-                                caption: "Ключ был скрыт."
+                                caption: "Подписка была скрыта."
                             },
                             reply_markup: {
                                 inline_keyboard: [
@@ -105,7 +105,7 @@ export class Key extends CallbackCommand {
                         await bot.editMessageCaption({
                             chat_id: chatId,
                             message_id: query.message.message_id,
-                            caption: "Ключ был скрыт.",
+                            caption: "Подписка была скрыта.",
                             reply_markup: {
                                 inline_keyboard: [
                                     [new KeyShow().asButton()],
@@ -142,7 +142,7 @@ export class Key extends CallbackCommand {
                     await bot.editMessageText({
                         chat_id: chatId,
                         message_id: query.message.message_id,
-                        text: "Ключ был скрыт.",
+                        text: "Подписка была скрыта.",
                         reply_markup: {
                             inline_keyboard: [
                                 [new KeyShow().asButton()],
