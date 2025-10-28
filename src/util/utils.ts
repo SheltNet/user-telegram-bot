@@ -56,35 +56,31 @@ export function searchCallbackCommand(commands: CallbackCommand[], data: string)
 export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     if (user.status == UserStatus.NOT_REGISTERED) return null;
 
-    if (user.status == UserStatus.DISABLED) {
-        return {inline_keyboard: [[new Refresh("🔁 Обновить меню", new Menu().data).asButton()]]};
-    }
+    const inlineKeyboard: InlineKeyboardButton[][] = [];
 
     if (user.status == UserStatus.EXPIRED) {
-        return {
-            inline_keyboard: [
-                [new Prices().asButton()],
-                [new Refresh("🔁 Обновить меню",new Menu().data).asButton()]
-            ]
-        };
+        inlineKeyboard.push([new Prices().asButton()]);
     }
 
-    const inlineKeyboard: InlineKeyboardButton[][] = [];
-    const row: InlineKeyboardButton[] = [new Profile().asButton()];
+    if (user.status == UserStatus.ACTIVE) {
+        const row: InlineKeyboardButton[] = [new Profile().asButton()];
 
-    if (user.paying) {
-        row.push(new Prices().asButton());
+        if (user.paying) {
+            row.push(new Prices().asButton());
+        }
+
+        inlineKeyboard.push(row);
+
+        if (user.paying) {
+            inlineKeyboard.push([new NotificationsSettings().asButton()]);
+        }
+
+        inlineKeyboard.push([new Information().asButton()]);
+        inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
+        inlineKeyboard.push([new Settings().asButton()]);
+    } else {
+        inlineKeyboard.push([new Information().asButton()]);
     }
-
-    inlineKeyboard.push(row);
-
-    if (user.paying) {
-        inlineKeyboard.push([new NotificationsSettings().asButton()]);
-    }
-
-    inlineKeyboard.push([new Information().asButton()]);
-    inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
-    inlineKeyboard.push([new Settings().asButton()]);
 
     inlineKeyboard.push([new Refresh("🔁 Обновить меню",new Menu().data).asButton()]);
 
