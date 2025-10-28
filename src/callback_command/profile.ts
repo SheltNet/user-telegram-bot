@@ -80,7 +80,7 @@ export class Profile extends CallbackCommand {
             const startText = "*Ваш профиль.*\n\n";
 
             const subPrefix = "🔑 Подписка: ";
-            const sub = `\`${Environment.BASE_URL}/sub/${user.id}\``;
+            const sub = `\`${Environment.SUB_URL}/${user.id}\``;
 
             const infoText = "\n\n" +
                 `${expireTimeText ? `🕛 Подписка будет действовать ещё *${daysLeft}* ${formatDays(daysLeft)}, до *${expireTimeText}*\n\n` : ""}` +

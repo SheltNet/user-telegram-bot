@@ -10,7 +10,7 @@ export class Api {
 
         try {
             const userResponse =
-                await axios.get<ApiResponse<UserDto>>(`${Environment.BASE_URL}/users/tgId/${fromId}`,
+                await axios.get<ApiResponse<UserDto>>(`${Environment.API_URL}/users/tgId/${fromId}`,
                     {headers: {"X-API-KEY": Environment.API_KEY}});
             console.log(userResponse);
             return Promise.resolve(userResponse.data.response);
@@ -25,7 +25,7 @@ export class Api {
 
         try {
             const userResponse =
-                await axios.get<ApiResponse<UserDto>>(`${Environment.BASE_URL}/users/${userId}`,
+                await axios.get<ApiResponse<UserDto>>(`${Environment.API_URL}/users/${userId}`,
                     {headers: {"X-API-KEY": Environment.API_KEY}});
             console.log(userResponse);
             return Promise.resolve(userResponse.data.response);
@@ -40,7 +40,7 @@ export class Api {
 
         try {
             const registerResponse =
-                await axios.post<ApiResponse<UserRegisteredResponse>>(`${Environment.BASE_URL}/users/register`,
+                await axios.post<ApiResponse<UserRegisteredResponse>>(`${Environment.API_URL}/users/register`,
                     {"inviteToken": token, "tgId": fromId},
                     {headers: {"X-API-KEY": Environment.API_KEY}});
             console.log(registerResponse);
@@ -62,7 +62,7 @@ export class Api {
 
         try {
             const updateUserResponse =
-                await axios.patch(`${Environment.BASE_URL}/users/${userId}`,
+                await axios.patch(`${Environment.API_URL}/users/${userId}`,
                     settings,
                     {headers: {"X-API-KEY": Environment.API_KEY}});
             console.log(updateUserResponse);
@@ -81,7 +81,7 @@ export class Api {
 
         try {
             const updateUserExpiredAtResponse =
-                await axios.post(`${Environment.BASE_URL}/users/${userId}/expiredAt`,
+                await axios.post(`${Environment.API_URL}/users/${userId}/expiredAt`,
                     {expiredAt: expiredAt},
                     {headers: {"X-API-KEY": Environment.API_KEY}});
             console.log(updateUserExpiredAtResponse);
