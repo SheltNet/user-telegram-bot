@@ -2,23 +2,34 @@
 FROM oven/bun:alpine AS builder
 WORKDIR /app
 
-COPY package*.json ./
-RUN bun ci
+RUN apk add --no-cache \
+  python3 build-base pkgconf \
+  cairo-dev pango-dev freetype-dev \
+  jpeg-dev giflib-dev libpng-dev librsvg-dev
+
+COPY package*.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY . .
 RUN bun run build
 
+# rebuild node_modules for prod in build
+RUN rm -rf node_modules && bun install --frozen-lockfile --production
+
 # ---- runtime ----
 FROM oven/bun:alpine AS runner
+WORKDIR /app
 
 ENV NODE_ENV=production
 ENV IS_DOCKER=true
 
-WORKDIR /app
+# Runtime-libs for canvas
+RUN apk add --no-cache \
+  cairo pango freetype \
+  jpeg giflib libpng librsvg
 
-COPY package*.json ./
-RUN bun ci --production
-
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 
 CMD [ "bun", "run", "dist/index.js" ]
