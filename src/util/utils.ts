@@ -64,7 +64,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
         return {
             inline_keyboard: [
                 [new Prices().asButton()],
-                [Refresh.withData(new Menu().data).asButton()]
+                [new Refresh("🔁 Обновить меню",new Menu().data).asButton()]
             ]
         };
     }
@@ -86,7 +86,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
     inlineKeyboard.push([new Settings().asButton()]);
 
-    inlineKeyboard.push([Refresh.withData(new Menu().data).asButton()]);
+    inlineKeyboard.push([new Refresh("🔁 Обновить меню",new Menu().data).asButton()]);
 
     return {inline_keyboard: inlineKeyboard};
 }
