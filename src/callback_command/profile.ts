@@ -37,7 +37,7 @@ export class Profile extends CallbackCommand {
         const cancelMarkup: InlineKeyboardMarkup = {inline_keyboard: [[cancelButton]]};
         const homeButton: InlineKeyboardButton = callbackMenu.asButton();
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
-        const refreshButton: InlineKeyboardButton = Refresh.withData(this.data).asButton();
+        const refreshButton: InlineKeyboardButton = new Refresh("🔁 Обновить информацию", this.data).asButton();
 
         const fullMarkup: InlineKeyboardMarkup = {
             inline_keyboard: [

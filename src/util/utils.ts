@@ -57,7 +57,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
     if (user.status == UserStatus.NOT_REGISTERED) return null;
 
     if (user.status == UserStatus.DISABLED) {
-        return {inline_keyboard: [[Refresh.withData(new Menu().data).asButton()]]};
+        return {inline_keyboard: [[new Refresh("🔁 Обновить меню", new Menu().data).asButton()]]};
     }
 
     if (user.status == UserStatus.EXPIRED) {
