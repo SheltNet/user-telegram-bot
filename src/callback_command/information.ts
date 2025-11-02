@@ -1,7 +1,7 @@
 import {CallbackCommand} from "../base/callback-command";
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {bot} from "../index";
-import {ignore} from "../util/utils";
+import {ignore, ignoreIfNotChanged} from "../util/utils";
 import {Menu} from "./menu";
 
 export class Information extends CallbackCommand {
@@ -44,19 +44,17 @@ export class Information extends CallbackCommand {
                     message_id: messageId,
                     reply_markup: homeMarkup,
                     caption: text
-                });
+                }).catch(ignoreIfNotChanged);
                 return;
             }
 
-            await bot.editMessageText(
-                {
-                    text: text,
-                    chat_id: chatId,
-                    message_id: messageId,
-                    reply_markup: homeMarkup,
-                    parse_mode: "Markdown"
-                }
-            );
+            await bot.editMessageText({
+                text: text,
+                chat_id: chatId,
+                message_id: messageId,
+                reply_markup: homeMarkup,
+                parse_mode: "Markdown"
+            }).catch(ignoreIfNotChanged);
         } catch (e) {
             console.error(e);
             await bot.editMessageText(
