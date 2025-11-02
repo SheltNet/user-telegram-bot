@@ -5,6 +5,7 @@ export class Environment {
     static SUB_URL: string;
     static WS_URL?: string;
     static APPS_URL: string;
+    static SUPPORT_URL: string;
 
     static BOT_TOKEN: string;
     static API_KEY: string;
@@ -22,6 +23,7 @@ export class Environment {
         Environment.SUB_URL = process.env.SUB_URL;
         Environment.WS_URL = process.env.WS_URL;
         Environment.APPS_URL = process.env.APPS_URL;
+        Environment.SUPPORT_URL = process.env.SUPPORT_URL;
 
         Environment.BOT_TOKEN = process.env.BOT_TOKEN;
         Environment.API_KEY = process.env.API_KEY;

@@ -81,6 +81,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
         inlineKeyboard.push([new Information().asButton()]);
     }
 
+    inlineKeyboard.push([{text: "📝 Поддержка", url: Environment.SUPPORT_URL}]);
     inlineKeyboard.push([new Refresh("🔁 Обновить меню",new Menu().data).asButton()]);
 
     return {inline_keyboard: inlineKeyboard};
