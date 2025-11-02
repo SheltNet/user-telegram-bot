@@ -58,18 +58,13 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
 
     const inlineKeyboard: InlineKeyboardButton[][] = [];
 
-    if (user.status == UserStatus.EXPIRED) {
-        inlineKeyboard.push([new Prices().asButton()]);
-    }
-
     if (user.status == UserStatus.ACTIVE) {
-        const row: InlineKeyboardButton[] = [new Profile().asButton()];
-
+        const firstRow: InlineKeyboardButton[] = [new Profile().asButton()];
         if (user.paying) {
-            row.push(new Prices().asButton());
+            firstRow.push(new Prices().asButton());
         }
 
-        inlineKeyboard.push(row);
+        inlineKeyboard.push(firstRow);
 
         if (user.paying) {
             inlineKeyboard.push([new NotificationsSettings().asButton()]);
@@ -79,6 +74,10 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
         inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
         inlineKeyboard.push([new Settings().asButton()]);
     } else {
+        if (user.status == UserStatus.EXPIRED) {
+            inlineKeyboard.push([new Prices().asButton()]);
+        }
+
         inlineKeyboard.push([new Information().asButton()]);
     }
 

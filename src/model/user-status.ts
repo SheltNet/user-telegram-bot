@@ -3,4 +3,5 @@ export enum UserStatus {
     ACTIVE = "ACTIVE",
     EXPIRED = "EXPIRED",
     DISABLED = "DISABLED",
+    EXHAUSTED = "EXHAUSTED"
 }

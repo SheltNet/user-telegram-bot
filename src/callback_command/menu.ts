@@ -1,7 +1,7 @@
 import {CallbackQuery, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
 import {bot, getMenuPhoto} from "../index";
-import {generateMenuMarkup, getExpireTimeFull, ignore} from "../util/utils";
+import {generateMenuMarkup, getExpireTimeFull, ignore, ignoreIfNotChanged} from "../util/utils";
 import {Api} from "../api/api";
 import {UserStatus} from "../model/user-status";
 
@@ -36,6 +36,9 @@ export class Menu extends CallbackCommand {
                         + "\n"
                         + "Для возобновления работы VPN, произведите оплату.";
                     break;
+                case UserStatus.EXHAUSTED:
+                    menuText = "Ваш трафик закончился.";
+                    break;
                 default:
                     break;
             }
@@ -48,7 +51,7 @@ export class Menu extends CallbackCommand {
                     message_id: query.message.message_id,
                     media: {type: "photo", media: menuPhoto, caption: menuText},
                     reply_markup: replyMarkup
-                });
+                }).catch(ignoreIfNotChanged);
                 return;
             }
 
@@ -61,7 +64,7 @@ export class Menu extends CallbackCommand {
                         message_id: query.message.message_id,
                         parse_mode: "Markdown"
                     }
-                ).catch(console.error);
+                ).catch(ignoreIfNotChanged);
             } else {
                 await bot.deleteMessage({chat_id: chatId, message_id: query.message.message_id}).catch(ignore);
                 await bot.sendMessage({chat_id: chatId, text: menuText, reply_markup: replyMarkup});
