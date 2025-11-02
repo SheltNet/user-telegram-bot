@@ -130,7 +130,7 @@ export class WSManager {
                 case EventKind.EXPIRATION:
                     const paymentDays = msg.event.days;
                     const paymentMessage =
-                        paymentDays === -1 ? "⚠️ Ваша подписка истекла" :
+                        paymentDays === -1 ? "⚠️ Ваша подписка истекла." :
                             `⚠️ Ваша подписка истечёт ${
                                 paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
                                     `через ${formatDaysFull(paymentDays)}`
@@ -142,6 +142,20 @@ export class WSManager {
                             reply_markup: {
                                 inline_keyboard: [
                                     [paymentButton],
+                                    [menuButton]
+                                ]
+                            }
+                        }
+                    ).catch(console.error);
+                    break;
+                case EventKind.EXHAUSTION:
+                    const exhaustionMessage = "⚠️ Ваш трафик закончился.";
+                    await bot.sendMessage(
+                        {
+                            chat_id: msg.event.userId,
+                            text: exhaustionMessage,
+                            reply_markup: {
+                                inline_keyboard: [
                                     [menuButton]
                                 ]
                             }

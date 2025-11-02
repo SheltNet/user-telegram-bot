@@ -1,6 +1,7 @@
 export enum EventKind {
     TEST = "TEST",
     EXPIRATION = "EXPIRATION",
+    EXHAUSTION = "EXHAUSTION",
     PAYMENT_CHANGE = "PAYMENT_CHANGE",
     TECHNICAL = "TECHNICAL",
     WARNING = "WARNING",
@@ -15,6 +16,10 @@ export interface TestEvent {
 export interface ExpirationEvent {
     userId: number;
     days: number;
+}
+
+export interface ExhaustionEvent {
+    userId: number;
 }
 
 export interface PaymentChangeEvent {
