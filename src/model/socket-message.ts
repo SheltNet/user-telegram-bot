@@ -8,13 +8,6 @@ import {
     WarningEvent
 } from "./event-kind";
 
-export interface BaseSocketMessage {
-    kind: EventKind;
-    event: Event;
-}
-
-export type Event = TestEvent | ExpirationEvent | TechnicalEvent;
-
 export type SocketEventMessage =
     | { kind: EventKind.TEST, event: TestEvent }
     | { kind: EventKind.EXPIRATION, event: ExpirationEvent }

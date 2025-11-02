@@ -129,10 +129,12 @@ export class WSManager {
                     break;
                 case EventKind.EXPIRATION:
                     const paymentDays = msg.event.days;
-                    const paymentMessage = `⚠️ Ваша подписка истечёт ${
-                        paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
-                            `через ${formatDaysFull(paymentDays)}`
-                    }.`;
+                    const paymentMessage =
+                        paymentDays === -1 ? "⚠️ Ваша подписка истекла" :
+                            `⚠️ Ваша подписка истечёт ${
+                                paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
+                                    `через ${formatDaysFull(paymentDays)}`
+                            }.`;
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
