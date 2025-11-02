@@ -71,7 +71,7 @@ export function generateMenuMarkup(user: UserDto): InlineKeyboardMarkup | null {
         }
 
         inlineKeyboard.push([new Information().asButton()]);
-        inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
+        // inlineKeyboard.push([{text: "📱 Приложения", web_app: {url: Environment.APPS_URL}}]);
         inlineKeyboard.push([new Settings().asButton()]);
     } else {
         if (user.status == UserStatus.EXPIRED) {
