@@ -2,15 +2,15 @@ import {Environment} from "./environment";
 import WebSocket from "ws";
 import {SocketEventMessage} from "../model/socket-message";
 import {EventKind} from "../model/event-kind";
-import {getPluralsForDays} from "../util/utils";
 import {bot} from "../index";
 import {Menu} from "../callback_command/menu";
-import {Payment} from "../callback_command/payment";
 import {ClientRequest, IncomingMessage} from "http";
+import {formatDaysFull} from "../util/utils";
+import {Prices} from "../callback_command/prices";
 
 export class WSManager {
 
-    private wsHost = Environment.BASE_URL.replace("https://", "");
+    private wsHost: string | null = Environment.WS_URL;
     private ws: WebSocket;
     private interval: NodeJS.Timeout;
     private static instance: WSManager;
@@ -26,7 +26,11 @@ export class WSManager {
     }
 
     init() {
-        this.ws = new WebSocket(`wss://${this.wsHost}/ws`, {handshakeTimeout: 5000});
+        if (!this.wsHost) {
+            console.log("WS_URL is not initialized. WebSockets will not be used.");
+            return;
+        }
+        this.ws = new WebSocket(this.wsHost, {handshakeTimeout: 5000});
         this.start(this.ws);
 
         if (this.interval) {
@@ -82,11 +86,11 @@ export class WSManager {
         });
 
         ws.on("ping", async (data: Buffer) => {
-            console.log("WebSocket ping: %s", data);
+            // console.log("WebSocket ping: %s", data);
         });
 
         ws.on("pong", async (data: Buffer) => {
-            console.log("WebSocket pong: %s", data);
+            // console.log("WebSocket pong: %s", data);
             this.isAlive = true;
         });
 
@@ -112,10 +116,10 @@ export class WSManager {
             const msg: SocketEventMessage = JSON.parse(rawMessage.toString());
 
             const menuButton = new Menu().asButton();
-            const paymentButton = new Payment().asButton();
+            const paymentButton = new Prices().asButton();
 
             switch (msg.kind) {
-                case EventKind.Test:
+                case EventKind.TEST:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -123,12 +127,14 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Payment:
+                case EventKind.EXPIRATION:
                     const paymentDays = msg.event.days;
-                    const paymentMessage = `💸 Необходимо произвести оплату ${
-                        paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
-                            `через ${getPluralsForDays(paymentDays)}`
-                    }.`;
+                    const paymentMessage =
+                        paymentDays === -1 ? "⚠️ Ваша подписка истекла." :
+                            `⚠️ Ваша подписка истечёт ${
+                                paymentDays === 0 ? "сегодня" : paymentDays === 1 ? "завтра" :
+                                    `через ${formatDaysFull(paymentDays)}`
+                            }.`;
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -142,7 +148,21 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.PaymentChange:
+                case EventKind.EXHAUSTION:
+                    const exhaustionMessage = "⚠️ Ваш трафик закончился.";
+                    await bot.sendMessage(
+                        {
+                            chat_id: msg.event.userId,
+                            text: exhaustionMessage,
+                            reply_markup: {
+                                inline_keyboard: [
+                                    [menuButton]
+                                ]
+                            }
+                        }
+                    ).catch(console.error);
+                    break;
+                case EventKind.PAYMENT_CHANGE:
                     await bot.sendMessage({
                             chat_id: msg.event.userId,
                             text: msg.event.message,
@@ -155,7 +175,7 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Technical:
+                case EventKind.TECHNICAL:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -163,7 +183,7 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Warning:
+                case EventKind.WARNING:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
@@ -171,12 +191,11 @@ export class WSManager {
                         }
                     ).catch(console.error);
                     break;
-                case EventKind.Feature:
+                case EventKind.FEATURE:
                     await bot.sendMessage(
                         {
                             chat_id: msg.event.userId,
-                            text: msg.event.message,
-                            reply_markup: {inline_keyboard: [[menuButton]]}
+                            text: msg.event.message
                         }
                     ).catch(console.error);
                     break;

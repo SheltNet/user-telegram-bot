@@ -1,58 +1,17 @@
 import {Environment} from "../common/environment";
 import axios from "axios";
-import {
-    AddClientResponse,
-    ApiResponse,
-    ClientInfoModel,
-    ServerModel,
-    UpdateUserModel,
-    UserModel
-} from "../model/responde-models";
+import {ApiResponse,} from "../model/api-response";
+import {UserDto, UserRegisteredResponse} from "../model/dto/user";
 
 export class Api {
-    static async getSub(fromId: number): Promise<string | null> {
-        try {
-            const userResponse = await Api.getUser(fromId);
 
-            const subUrl = `${Environment.BASE_URL}/sub/${userResponse.token}`;
-
-            const configResponse = (await axios.get<string>(subUrl,
-                {headers: {"X-API-KEY": Environment.API_KEY}})).data;
-
-            if (configResponse === "") {
-                return Promise.resolve(null);
-            }
-
-            return Promise.resolve(subUrl);
-        } catch (e) {
-            console.error(e);
-            return Promise.reject(e);
-        }
-    }
-
-    static async addUser(fromId: number, token: string): Promise<boolean> {
-        if (!token) return Promise.resolve(false);
-
-        try {
-            const addResponse = await axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/users`,
-                {"token": token, "telegramUserId": fromId},
-                {headers: {"X-API-KEY": Environment.API_KEY}});
-
-            console.log(addResponse);
-            return Promise.resolve(addResponse.data.success);
-        } catch (e) {
-            console.error(e);
-            return Promise.reject(e);
-        }
-    }
-
-    static async getUser(fromId: number): Promise<UserModel | null> {
+    static async getUserByTelegramId(fromId: number): Promise<UserDto | null> {
         if (!fromId) return Promise.resolve(null);
 
         try {
-            const userResponse = await axios.get<ApiResponse<UserModel>>(`${Environment.BASE_URL}/users/tgid/${fromId}`,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
-
+            const userResponse =
+                await axios.get<ApiResponse<UserDto>>(`${Environment.API_URL}/users/tgId/${fromId}`,
+                    {headers: {"X-API-KEY": Environment.API_KEY}});
             console.log(userResponse);
             return Promise.resolve(userResponse.data.response);
         } catch (e) {
@@ -61,85 +20,72 @@ export class Api {
         }
     }
 
-    static async getUsers(): Promise<UserModel[]> {
-        try {
-            const usersResponse = await axios.get<ApiResponse<UserModel[]>>(`${Environment.BASE_URL}/users`,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
+    static async getUser(userId: string): Promise<UserDto | null> {
+        if (!userId) return Promise.resolve(null);
 
-            console.log(usersResponse);
-            return Promise.resolve(usersResponse.data.response);
+        try {
+            const userResponse =
+                await axios.get<ApiResponse<UserDto>>(`${Environment.API_URL}/users/${userId}`,
+                    {headers: {"X-API-KEY": Environment.API_KEY}});
+            console.log(userResponse);
+            return Promise.resolve(userResponse.data.response);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);
         }
     }
 
-    static async getServers(): Promise<ServerModel[]> {
-        try {
-            const serversResponse = await axios.get<ApiResponse<ServerModel[]>>(`${Environment.BASE_URL}/servers`,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
+    static async registerUser(fromId: number, token: string): Promise<UserRegisteredResponse> {
+        if (!fromId || !token) return Promise.resolve(null);
 
-            console.log(serversResponse);
-            return Promise.resolve(serversResponse.data.response);
+        try {
+            const registerResponse =
+                await axios.post<ApiResponse<UserRegisteredResponse>>(`${Environment.API_URL}/users/register`,
+                    {"inviteToken": token, "tgId": fromId},
+                    {headers: {"X-API-KEY": Environment.API_KEY}});
+            console.log(registerResponse);
+            return Promise.resolve(registerResponse.data.response);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);
         }
     }
 
-    static async getUserInfo(token: string): Promise<ClientInfoModel> {
-        try {
-            const infoResponse = await axios.get<ApiResponse<ClientInfoModel>>(`${Environment.BASE_URL}/inbounds/clients/${token}/info`,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
+    static async updateUserSettings(
+        userId: string,
+        settings: {
+            showQrCode?: boolean,
+            notifyDays?: string
+        }
+    ): Promise<boolean> {
+        if (!userId || !settings) return Promise.resolve(false);
 
-            console.log(infoResponse);
-            return Promise.resolve(infoResponse.data.response);
+        try {
+            const updateUserResponse =
+                await axios.patch(`${Environment.API_URL}/users/${userId}`,
+                    settings,
+                    {headers: {"X-API-KEY": Environment.API_KEY}});
+            console.log(updateUserResponse);
+            return Promise.resolve(updateUserResponse.data.response);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);
         }
     }
 
-    static async updateUser(fromId: number, model: UpdateUserModel): Promise<boolean> {
-        try {
-            const currentUser = await Api.getUser(fromId);
-            if (!currentUser) return Promise.resolve(false);
-
-            const updateResponse = await axios.patch<ApiResponse<string>>(`${Environment.BASE_URL}/users/${currentUser.id}`,
-                model,
-                {headers: {"X-API-KEY": Environment.API_KEY}});
-
-            return Promise.resolve(updateResponse.data.success);
-        } catch (e) {
-            console.error(e);
-            return Promise.reject(e);
-        }
-    }
-
-    static async addInbound(serverId: string, token: string): Promise<string | null> {
-        if (!token) return Promise.resolve(null);
+    static async updateUserExpiredAt(
+        userId: string,
+        expiredAt: string
+    ): Promise<boolean> {
+        if (!userId || !expiredAt) return Promise.resolve(false);
 
         try {
-            const addResponse = await axios.post<ApiResponse<AddClientResponse>>(`${Environment.BASE_URL}/inbounds`,
-                {"userToken": token, "serverIds": [serverId]},
-                {headers: {"X-API-KEY": Environment.API_KEY}});
-
-            return Promise.resolve(addResponse.data.response[0].clientSub);
-        } catch (e) {
-            console.error(e);
-            return Promise.reject(e);
-        }
-    }
-
-    static async createSubscription(userToken: string, subscription: string): Promise<string | null> {
-        if (!userToken || !subscription) return Promise.resolve(null);
-
-        try {
-            const createResponse = await axios.post<ApiResponse<string>>(`${Environment.BASE_URL}/subscriptions`,
-                {"userToken": userToken, "subscription": subscription},
-                {headers: {"X-API-KEY": Environment.API_KEY}});
-
-            return Promise.resolve(createResponse.data.response);
+            const updateUserExpiredAtResponse =
+                await axios.post(`${Environment.API_URL}/users/${userId}/expiredAt`,
+                    {expiredAt: expiredAt},
+                    {headers: {"X-API-KEY": Environment.API_KEY}});
+            console.log(updateUserExpiredAtResponse);
+            return Promise.resolve(updateUserExpiredAtResponse.data.response);
         } catch (e) {
             console.error(e);
             return Promise.reject(e);

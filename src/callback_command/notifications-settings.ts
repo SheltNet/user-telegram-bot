@@ -1,7 +1,7 @@
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
-import {bot} from "../index";
-import {getPluralsForDays, ignore} from "../util/utils";
+import {bot, getNotificationsPhoto} from "../index";
+import {formatDaysFull, ignore} from "../util/utils";
 import {Menu} from "./menu";
 import {ToggleNotificationDay} from "./toggle-notification-day";
 import {Api} from "../api/api";
@@ -29,7 +29,7 @@ export class NotificationsSettings extends CallbackCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[homeButton]]};
 
         try {
-            const userInfo = await Api.getUser(fromId);
+            const userInfo = await Api.getUserByTelegramId(fromId);
             const pickedDays = !userInfo.notifyDays ? [] : userInfo.notifyDays.split(",").map(day => parseInt(day));
 
             days.forEach(day => {
@@ -41,7 +41,7 @@ export class NotificationsSettings extends CallbackCommand {
             daysMap.forEach((value, key) => {
                 if (key > 0)
                     daysKeys.push({
-                        text: `${getPluralsForDays(key)}  ${value.picked ? "☑️" : ""}`,
+                        text: `${formatDaysFull(key)}  ${value.picked ? "☑️" : ""}`,
                         callback_data: `${new ToggleNotificationDay().data} ${key}`
                     });
             });
@@ -74,13 +74,27 @@ export class NotificationsSettings extends CallbackCommand {
 
             const daysMarkup: InlineKeyboardMarkup = {inline_keyboard: daysKeyboard};
 
+            const notificationsPhoto = getNotificationsPhoto();
+            if (notificationsPhoto && "caption" in query.message && "photo" in query.message) {
+                await bot.editMessageMedia({
+                    chat_id: chatId,
+                    message_id: messageId,
+                    reply_markup: daysMarkup,
+                    media: {
+                        type: "photo",
+                        media: notificationsPhoto,
+                        caption: "Выберите, за сколько дней напоминать об оплате."
+                    }
+                });
+                return;
+            }
+
             await bot.editMessageText(
                 {
                     text: "Выберите, за сколько дней напоминать об оплате.",
                     chat_id: chatId,
                     message_id: messageId,
-                    reply_markup: daysMarkup,
-                    parse_mode: "Markdown",
+                    reply_markup: daysMarkup
                 }
             ).catch(ignore);
         } catch (e) {

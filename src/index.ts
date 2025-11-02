@@ -1,70 +1,88 @@
 import "dotenv/config";
-import {UserState} from "./model/user-state";
 import {Environment} from "./common/environment";
 import * as fs from "node:fs";
-import {checkToken, getUserState, ignore, searchCallbackCommand, searchChatCommand, setUserState} from "./util/utils";
+import {searchCallbackCommand, searchChatCommand} from "./util/utils";
 import {ChatCommand} from "./base/chat-command";
-import {Api} from "./api/api";
 import {Register} from "./callback_command/register";
 import {Start} from "./command/start";
-import {Key} from "./callback_command/key";
+import {Profile} from "./callback_command/profile";
 import {TextMenu} from "./command/menu";
-import {About} from "./callback_command/about";
-import {PickServers} from "./callback_command/pick-servers";
-import {TokenType} from "./model/token-type";
 import {CallbackCommand} from "./base/callback-command";
 import {Refresh} from "./callback_command/refresh";
-import {ToggleServer} from "./callback_command/toggle-server";
 import {Menu} from "./callback_command/menu";
-import {RefreshServers} from "./callback_command/refresh-servers";
-import {TextKey} from "./command/key";
-import {TextPickServers} from "./command/pick-servers";
-import {Payment} from "./callback_command/payment";
-import {DonePickingServers} from "./callback_command/done-picking-servers";
-import {Info} from "./callback_command/info";
+import {TextProfile} from "./command/profile";
 import {WSManager} from "./common/ws-manager";
-import {CallbackQuery, InlineKeyboardMarkup, Message, TelegramBot} from "typescript-telegram-bot-api";
+import {CallbackQuery, Message, TelegramBot} from "typescript-telegram-bot-api";
 import {NotificationsSettings} from "./callback_command/notifications-settings";
-import {KeyShow} from "./callback_command/key-show";
 import {ToggleNotificationDay} from "./callback_command/toggle-notification-day";
 import {Settings, SettingsChange} from "./callback_command/settings";
+import {Prices} from "./callback_command/prices";
+import {TextPay} from "./command/pay";
+import {Api} from "./api/api";
+import {UserStatus} from "./model/user-status";
+import {Invoice} from "./callback_command/invoice";
+import {PaymentSuccessful} from "./command/payment-successful";
+import {PaySupport} from "./command/pay-support";
+import * as path from "node:path";
+import {Information} from "./callback_command/information";
 
 Environment.load();
 
-export const bot = new TelegramBot({botToken: Environment.BOT_TOKEN});
+export const bot = new TelegramBot({botToken: Environment.BOT_TOKEN, testEnvironment: Environment.TEST_ENVIRONMENT});
 bot.startPolling().then(() => {
-    console.log("Bot started!");
+    console.log(`Bot started! testEnvironment: ${Environment.TEST_ENVIRONMENT}`);
 });
+
+export const monthToStars: [number, number][] = [
+    // [1, 1],
+    [1, 150],
+    // [3, 450],
+    // [6, 900],
+    // [12, 1800]
+];
 
 export const callbackCommands: CallbackCommand[] = [
     new Register(),
     new Refresh(),
     new Menu(),
-    new Key(),
-    new About(),
-    new PickServers(),
-    new ToggleServer(),
-    new RefreshServers(),
-    new DonePickingServers(),
-    new Payment(),
-    new Info(),
+    new Profile(),
+    new Prices(),
+    new Invoice(),
     new NotificationsSettings(),
     new ToggleNotificationDay(),
-    new KeyShow(),
     new Settings(),
-    new SettingsChange()
+    new SettingsChange(),
+    new Information()
 ];
 export const chatCommands: ChatCommand[] = [
     new Start(),
     new TextMenu(),
-    new TextKey(),
-    new TextPickServers()
+    new TextProfile(),
+    new PaySupport(),
+    new TextPay(),
 ];
 
-const dataFile = Environment.DATA_PATH;
+// const dataFile = Environment.DATA_PATH;
+const dataFile = "data";
+console.log(`dataFile: ${dataFile}`);
 if (!fs.existsSync(dataFile)) {
     fs.mkdirSync(dataFile);
 }
+
+export const getMenuPhoto = () => readSilent(path.join(dataFile, "menu.webp"));
+// export const getKeyHiddenPhoto = () => readSilent(path.join(dataFile, "key_hidden.webp"));
+export const getInfoPhoto = () => readSilent(path.join(dataFile, "info.webp"));
+export const getSettingsPhoto = () => readSilent(path.join(dataFile, "settings.webp"));
+export const getNotificationsPhoto = () => readSilent(path.join(dataFile, "notifications.webp"));
+export const getPaymentPhoto = () => readSilent(path.join(dataFile, "payment.webp"));
+
+const readSilent = (path: string) => {
+    try {
+        return fs.readFileSync(path);
+        // eslint-disable-next-line no-unused-vars,@typescript-eslint/no-unused-vars
+    } catch (ignored) { /* empty */
+    }
+};
 
 const wsManager = WSManager.get();
 wsManager.init();
@@ -73,6 +91,10 @@ bot.on("message", async (msg) => {
     if (Environment.LOG_NEW_MESSAGES) {
         console.log(msg);
     }
+});
+
+bot.on("edited_message", async (msg) => {
+    console.log(`EDITED MESSAGE: \n${msg}`);
 });
 
 bot.on("callback_query", async (query) => {
@@ -84,63 +106,49 @@ bot.on("callback_query", async (query) => {
 });
 
 bot.on("message:text", async (msg) => {
-    const chatId = msg.chat.id;
-    const fromId = msg.from.id;
-    const text = msg.text;
-
     if (await findAndExecuteChatCommand(msg)) {
         return;
     }
+});
 
-    const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[new Menu().asButton()]]};
-
-    const token = text.trim();
+bot.on("pre_checkout_query", async (query) => {
+    const fromId = query.from.id;
 
     try {
-        const currentState = await getUserState(fromId);
+        const user = await Api.getUserByTelegramId(fromId);
 
-        switch (currentState) {
-            case UserState.Token:
-                const tokenInfo = await checkToken(fromId, token);
-                if (!tokenInfo) {
-                    await bot.sendMessage({chat_id: chatId, text: "Неправильный токен.", reply_markup: homeMarkup});
-                    return;
-                }
+        if (!user || [UserStatus.NOT_REGISTERED, UserStatus.DISABLED].includes(user.status)) {
+            console.error(`User with id ${fromId} tried to invoice payment, but his status is ${user.status ?? "UNKNOWN"}`);
 
-                const user = await Api.getUser(fromId);
-                if (!user) {
-                    if (!await Api.addUser(fromId, token)) {
-                        await bot.sendMessage({chat_id: chatId, text: "Произошла ошибка.", reply_markup: homeMarkup});
-                        return;
-                    }
-                }
+            let errorMessage: string;
+            switch (user.status) {
+                case UserStatus.NOT_REGISTERED:
+                    errorMessage = "Пользователь не может осуществлять оплату.";
+                    break;
+                case UserStatus.DISABLED:
+                    errorMessage = "Пользователь заблокирован и не может осуществлять оплату.";
+                    break;
+                default:
+                    errorMessage = "";
+                    break;
+            }
 
-                await setUserState(fromId, UserState.Registered);
-                const message = await bot.sendMessage({chat_id: chatId, text: "Вы успешно зарегистрированы!"});
-
-                if (tokenInfo.type == TokenType.Simple.valueOf()) {
-                    const sub = await Api.addInbound(Environment.POPULAR_SERVER_ID, token);
-                    await Api.createSubscription(token, sub);
-                    await setUserState(fromId, UserState.Done);
-                    await chatCommands.find(e => e instanceof TextKey).execute(msg);
-                } else if (tokenInfo.type == TokenType.Advanced.valueOf()) {
-                    await setUserState(fromId, UserState.PickServers);
-                    await chatCommands.find(e => e instanceof TextPickServers).execute(message);
-                }
-                break;
-            case UserState.Registered:
-                break;
-            case UserState.PickServers:
-                break;
-            case UserState.ConfirmPick:
-                break;
-            case UserState.Done:
-                break;
+            await bot.answerPreCheckoutQuery({pre_checkout_query_id: query.id, ok: false, error_message: errorMessage});
+            return;
         }
+
+        await bot.answerPreCheckoutQuery({pre_checkout_query_id: query.id, ok: true});
     } catch (e) {
         console.error(e);
-        await bot.sendMessage({chat_id: chatId, text: "Произошла ошибка."}).catch(ignore);
     }
+});
+
+bot.on("message:successful_payment", async (msg) => {
+    await new PaymentSuccessful(1).execute(msg);
+});
+
+bot.on("message:refunded_payment", async (msg) => {
+    await bot.sendMessage({chat_id: msg.chat.id, text: "Возврат средств был осуществлён!"});
 });
 
 async function findAndExecuteChatCommand(msg: Message, text?: string): Promise<boolean> {
@@ -168,6 +176,10 @@ async function findAndExecuteCallbackCommand(query: CallbackQuery): Promise<void
 
     const command = searchCallbackCommand(callbackCommands, data);
     if (!command) return;
+
+    if (command instanceof Menu) {
+        callbackCommands.find(e => e instanceof Profile).checkForListeners(query);
+    }
 
     const requirements = command.requirements;
     if (requirements) {
