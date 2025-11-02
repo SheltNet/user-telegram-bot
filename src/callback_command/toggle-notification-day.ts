@@ -5,6 +5,7 @@ import {bot, callbackCommands} from "../index";
 import {ignore} from "../util/utils";
 import {Menu} from "./menu";
 import {Api} from "../api/api";
+import {UserStatus} from "../model/user-status";
 
 export class ToggleNotificationDay extends CallbackCommand {
 
@@ -29,10 +30,16 @@ export class ToggleNotificationDay extends CallbackCommand {
             if (value.picked) pickedDays.push(key);
         });
 
-        const stringDays = pickedDays.join(",");
+        const stringDays = pickedDays.length === 0 ? null : pickedDays.join(",");
 
         try {
-            await Api.updateUser(fromId, {notifyDays: stringDays});
+            const user = await Api.getUserByTelegramId(fromId);
+            if (!user || user.status != UserStatus.ACTIVE) {
+                console.error(`User with id ${fromId} tried to toggle notification day, but his status is ${user.status ?? "UNKNOWN"}`);
+                return;
+            }
+
+            await Api.updateUserSettings(user.id, {notifyDays: stringDays});
         } catch (e) {
             console.error(e);
             await bot.editMessageText(

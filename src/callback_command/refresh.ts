@@ -12,7 +12,7 @@ export class Refresh extends CallbackCommand {
         this.data = data ?? this.data;
     }
 
-    static withData(data?: string): Refresh {
+    static withData(data: string): Refresh {
         return new Refresh(null, data);
     }
 

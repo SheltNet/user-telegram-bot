@@ -4,12 +4,15 @@ import {buildSimpleQuery, ignore} from "../util/utils";
 import {bot, callbackCommands} from "../index";
 import {Menu} from "../callback_command/menu";
 import {Cancel} from "../callback_command/cancel";
+import {Api} from "../api/api";
+import {UserStatus} from "../model/user-status";
 
 export class TextMenu extends ChatCommand {
     regexp = /\/menu/;
 
     async execute(msg: Message): Promise<void> {
         const chatId = msg.chat.id;
+        const fromId = msg.from.id;
 
         const menu = new Menu();
         const cancelButton: InlineKeyboardButton = Cancel.withData(menu.data).asButton();
@@ -17,6 +20,12 @@ export class TextMenu extends ChatCommand {
         const homeMarkup: InlineKeyboardMarkup = {inline_keyboard: [[menu.asButton()]]};
 
         try {
+            const user = await Api.getUserByTelegramId(fromId);
+            if (!user || user.status == UserStatus.NOT_REGISTERED) {
+                console.error(`User with id ${fromId} tried to summon menu. But user is not registered.`);
+                return;
+            }
+
             const waitMessage = await bot.sendMessage({
                     chat_id: chatId,
                     text: "Секунду...",

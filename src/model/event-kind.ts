@@ -1,11 +1,11 @@
-/* eslint-disable no-unused-vars */
 export enum EventKind {
-    Test = "test",
-    Payment = "payment",
-    PaymentChange = "payment_change",
-    Technical = "technical",
-    Warning = "warning",
-    Feature = "feature",
+    TEST = "TEST",
+    EXPIRATION = "EXPIRATION",
+    EXHAUSTION = "EXHAUSTION",
+    PAYMENT_CHANGE = "PAYMENT_CHANGE",
+    TECHNICAL = "TECHNICAL",
+    WARNING = "WARNING",
+    FEATURE = "FEATURE"
 }
 
 export interface TestEvent {
@@ -13,9 +13,13 @@ export interface TestEvent {
     message: string;
 }
 
-export interface PaymentEvent {
+export interface ExpirationEvent {
     userId: number;
     days: number;
+}
+
+export interface ExhaustionEvent {
+    userId: number;
 }
 
 export interface PaymentChangeEvent {
