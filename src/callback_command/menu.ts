@@ -1,6 +1,6 @@
 import {CallbackQuery, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {CallbackCommand} from "../base/callback-command";
-import {bot, getMenuPhoto} from "../index";
+import {bot} from "../index";
 import {generateMenuMarkup, getExpireTimeFull, ignore, ignoreIfNotChanged} from "../util/utils";
 import {Api} from "../api/api";
 import {UserStatus} from "../model/user-status";
@@ -44,17 +44,6 @@ export class Menu extends CallbackCommand {
             }
 
             const replyMarkup = generateMenuMarkup(user);
-            const menuPhoto = getMenuPhoto();
-            if (menuPhoto && "caption" in query.message && "photo" in query.message) {
-                await bot.editMessageMedia({
-                    chat_id: chatId,
-                    message_id: query.message.message_id,
-                    media: {type: "photo", media: menuPhoto, caption: menuText},
-                    reply_markup: replyMarkup
-                }).catch(ignoreIfNotChanged);
-                return;
-            }
-
             if ("text" in query.message) {
                 await bot.editMessageText(
                     {
