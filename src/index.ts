@@ -23,7 +23,6 @@ import {UserStatus} from "./model/user-status";
 import {Invoice} from "./callback_command/invoice";
 import {PaymentSuccessful} from "./command/payment-successful";
 import {PaySupport} from "./command/pay-support";
-import * as path from "node:path";
 import {Information} from "./callback_command/information";
 
 Environment.load();
@@ -68,21 +67,6 @@ console.log(`dataFile: ${dataFile}`);
 if (!fs.existsSync(dataFile)) {
     fs.mkdirSync(dataFile);
 }
-
-export const getMenuPhoto = () => readSilent(path.join(dataFile, "menu.webp"));
-// export const getKeyHiddenPhoto = () => readSilent(path.join(dataFile, "key_hidden.webp"));
-export const getInfoPhoto = () => readSilent(path.join(dataFile, "info.webp"));
-export const getSettingsPhoto = () => readSilent(path.join(dataFile, "settings.webp"));
-export const getNotificationsPhoto = () => readSilent(path.join(dataFile, "notifications.webp"));
-export const getPaymentPhoto = () => readSilent(path.join(dataFile, "payment.webp"));
-
-const readSilent = (path: string) => {
-    try {
-        return fs.readFileSync(path);
-        // eslint-disable-next-line no-unused-vars,@typescript-eslint/no-unused-vars
-    } catch (ignored) { /* empty */
-    }
-};
 
 const wsManager = WSManager.get();
 wsManager.init();

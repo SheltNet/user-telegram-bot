@@ -2,7 +2,7 @@ import {CallbackCommand} from "../base/callback-command";
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {Api} from "../api/api";
 import {Menu} from "./menu";
-import {bot, getPaymentPhoto, monthToStars} from "../index";
+import {bot, monthToStars} from "../index";
 import {formatMonthsFull, ignore} from "../util/utils";
 import {UserStatus} from "../model/user-status";
 
@@ -36,22 +36,6 @@ export class Prices extends CallbackCommand {
             });
 
             buttons.push([homeButton]);
-
-            const paymentPhoto = getPaymentPhoto();
-            if (paymentPhoto && "caption" in query.message && "photo" in query.message) {
-                await bot.editMessageMedia({
-                    chat_id: chatId,
-                    message_id: messageId,
-                    reply_markup: {inline_keyboard: buttons},
-                    media: {
-                        type: "photo",
-                        media: paymentPhoto,
-                        caption: "Выберите количество месяцев для оплаты.",
-                        parse_mode: "Markdown"
-                    }
-                });
-                return;
-            }
 
             await bot.editMessageText({
                 message_id: messageId,
