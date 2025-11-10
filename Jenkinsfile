@@ -9,7 +9,7 @@ pipeline {
 
   environment {
     REGISTRY = 'ghcr.io'
-    ORG      = 'SheltNet'
+    ORG      = 'sheltnet'
     REPO     = 'tg-bot'
     IMAGE    = "${REGISTRY}/${ORG}/${REPO}"
   }
