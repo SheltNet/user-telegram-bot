@@ -2,7 +2,6 @@ pipeline {
   agent { label 'docker' }
 
   options {
-    ansiColor('xterm')
     timestamps()
     buildDiscarder(logRotator(numToKeepStr: '30'))
     disableConcurrentBuilds()
