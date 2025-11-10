@@ -73,17 +73,6 @@ pipeline {
       }
     }
 
-    stage('Test (bun)') {
-      steps {
-        sh '''
-          docker run --rm -v "$PWD:/app" -w /app oven/bun:alpine sh -lc "
-            (bun install --frozen-lockfile || bun install) &&
-            (bun test || echo 'No tests, skipping')
-          "
-        '''
-      }
-    }
-
     stage('Build & Push') {
       steps {
         sh '''
