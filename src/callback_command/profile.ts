@@ -68,7 +68,7 @@ export class Profile extends CallbackCommand {
                     new Date(),
                     user.expiredAt,
                     {
-                        inclusive: true,
+                        inclusive: false,
                         useStartOfDay: false
                     }
                 ) : null;
