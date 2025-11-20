@@ -1,0 +1,1 @@
+export type MonthsToStars = { months: number, stars: number };
