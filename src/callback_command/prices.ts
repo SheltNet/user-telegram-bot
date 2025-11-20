@@ -2,9 +2,10 @@ import {CallbackCommand} from "../base/callback-command";
 import {CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup} from "typescript-telegram-bot-api";
 import {Api} from "../api/api";
 import {Menu} from "./menu";
-import {bot, monthToStars} from "../index";
+import {bot} from "../index";
 import {formatMonthsFull, ignore} from "../util/utils";
 import {UserStatus} from "../model/user-status";
+import {Environment} from "../common/environment";
 
 export class Prices extends CallbackCommand {
     data = "/prices";
@@ -28,10 +29,10 @@ export class Prices extends CallbackCommand {
             }
 
             const buttons: InlineKeyboardButton[][] = [];
-            monthToStars.forEach((price) => {
+            Environment.MONTHS_TO_STARS.forEach((ms) => {
                 buttons.push([{
-                    text: `${formatMonthsFull(price[0])} - ${price[1]} ⭐`,
-                    callback_data: `/invoice${price[1]}`
+                    text: `${formatMonthsFull(ms.months)} - ${ms.stars} ⭐`,
+                    callback_data: `/invoice${ms.stars}`
                 }]);
             });
 

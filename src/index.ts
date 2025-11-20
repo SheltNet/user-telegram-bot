@@ -32,14 +32,6 @@ bot.startPolling().then(() => {
     console.log(`Bot started! testEnvironment: ${Environment.TEST_ENVIRONMENT}`);
 });
 
-export const monthToStars: [number, number][] = [
-    // [1, 1],
-    [1, 150],
-    // [3, 450],
-    // [6, 900],
-    // [12, 1800]
-];
-
 export const callbackCommands: CallbackCommand[] = [
     new Register(),
     new Refresh(),
@@ -128,7 +120,8 @@ bot.on("pre_checkout_query", async (query) => {
 });
 
 bot.on("message:successful_payment", async (msg) => {
-    await new PaymentSuccessful(1).execute(msg);
+    const monthsToExtend = Environment.MONTHS_TO_STARS.find(e=>e.stars==msg.successful_payment.total_amount)?.months || 1;
+    await new PaymentSuccessful(monthsToExtend).execute(msg);
 });
 
 bot.on("message:refunded_payment", async (msg) => {

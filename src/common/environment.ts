@@ -1,4 +1,5 @@
 import * as path from "node:path";
+import {MonthsToStars} from "../model/months-to-stars";
 
 export class Environment {
     static API_URL: string;
@@ -17,6 +18,7 @@ export class Environment {
     static PAY_SUPPORT: string;
     static TEST_ENVIRONMENT: boolean;
     static KEY_VISIBLE_TIME_SECONDS: number;
+    static MONTHS_TO_STARS: MonthsToStars[];
 
     static load() {
         Environment.API_URL = process.env.API_URL;
@@ -35,5 +37,21 @@ export class Environment {
         Environment.PAY_SUPPORT = process.env.PAY_SUPPORT;
         Environment.TEST_ENVIRONMENT = process.env.TEST_ENVIRONMENT === "true";
         Environment.KEY_VISIBLE_TIME_SECONDS = Number(process.env.KEY_VISIBLE_TIME_SECONDS || 30);
+        Environment.MONTHS_TO_STARS = this.parseMonthsToStars(process.env.MONTHS_TO_STARS);
+    }
+
+    private static parseMonthsToStars(str: string): MonthsToStars[] {
+        if (!str) return [];
+        const result: MonthsToStars[] = [];
+        const regex = /{(\d+)*,*(\d+)}/g;
+
+        let match: RegExpExecArray | null;
+        while ((match = regex.exec(str)) !== null) {
+            const id = Number(match[1]);
+            const value = Number(match[2]);
+            result.push({months: id, stars: value});
+        }
+
+        return result;
     }
 }

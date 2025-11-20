@@ -112,7 +112,7 @@ export function getExpireTimeFull(time: Date | string | number): string {
     ).format(new Date(time));
 }
 
-function toUtc(
+export function toUtc(
     d: Date | string | number,
     opts?: { useStartOfDay?: boolean }
 ): number {

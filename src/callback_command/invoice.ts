@@ -1,9 +1,10 @@
 import {CallbackCommand} from "../base/callback-command";
 import {CallbackQuery} from "typescript-telegram-bot-api";
-import {bot, monthToStars} from "../index";
+import {bot} from "../index";
 import {Api} from "../api/api";
 import {formatMonthsFull} from "../util/utils";
 import {UserStatus} from "../model/user-status";
+import {Environment} from "../common/environment";
 
 export class Invoice extends CallbackCommand {
     data = "/invoice";
@@ -11,7 +12,8 @@ export class Invoice extends CallbackCommand {
 
     async execute(query: CallbackQuery): Promise<void> {
         const amount = parseInt(query.data.split("invoice")[1]) ?? 150;
-        const months = monthToStars.find(e => e[1] === amount)[0] || 1;
+        const ms = Environment.MONTHS_TO_STARS.find(e => e.stars == amount);
+        const months = ms?.months || 1;
 
         const chatId = query.message.chat.id;
         const fromId = query.from.id;
@@ -28,7 +30,7 @@ export class Invoice extends CallbackCommand {
                 chat_id: chatId,
                 title: formatMonthsFull(months),
                 description: `Оплата VPN за ${formatMonthsFull(months)}.`,
-                prices: [{label: "XTR", amount: monthToStars.find(e => e[1] === amount)[1] || 150}],
+                prices: [{label: "XTR", amount: ms?.stars || 150}],
                 currency: "XTR",
                 payload: "/invoice1m"
             });
