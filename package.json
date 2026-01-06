@@ -21,7 +21,7 @@
     "qrcode": "^1.5.4",
     "tough-cookie": "^6.0.0",
     "typescript-telegram-bot-api": "^0.10.0",
-    "ws": "^8.18.3"
+    "ws": "^8.19.0"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "8.46.3",
