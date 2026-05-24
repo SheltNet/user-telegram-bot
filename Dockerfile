@@ -37,7 +37,7 @@ RUN apk add --no-cache \
                   libpng\
                   librsvg \
                   build-base \
-                  g++ \
+                  g++
 
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
