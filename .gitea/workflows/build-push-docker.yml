@@ -6,8 +6,8 @@ on:
 env:
   REGISTRY: gitea.mlgt.ru
   IMAGE_OWNER: ${{ gitea.repository_owner }}
-  IMAGE_NAME: tg-bot
-  LOCAL_IMAGE: tg-bot:smoke
+  IMAGE_NAME: user-tg-bot
+  LOCAL_IMAGE: user-tg-bot:smoke
 
 jobs:
   build:
