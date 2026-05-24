@@ -1,26 +1,22 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "module": "nodenext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "rootDir": "src",
     "outDir": "dist",
     "mapRoot": "maps",
     "sourceMap": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "emitDecoratorMetadata": true,
-    "experimentalDecorators": true
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+
+    "strictNullChecks": false,
+    "noImplicitAny": false
   },
-  "include": [
-    "src/*",
-    "src/*/*",
-    "src/*/*/*",
-    "data/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "./node_modules",
-    "./node_modules/*",
-    "./node_modules/@types/node/index.d.ts"
-  ]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
 }
