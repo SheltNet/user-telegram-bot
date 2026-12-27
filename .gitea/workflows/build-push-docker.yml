@@ -35,6 +35,12 @@ jobs:
           push: false
           tags: ${{ env.LOCAL_IMAGE }}
 
+      - name: Smoke test
+        run: |
+          docker run --rm --entrypoint node \
+            "${LOCAL_IMAGE}" \
+            -e 'require("canvas").createCanvas(100, 100).toBuffer()'
+
       - name: Push Docker image
         run: |
           set -euo pipefail
