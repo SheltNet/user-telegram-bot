@@ -1,0 +1,83 @@
+SheltNet Personal Use License 1.0
+
+Copyright (c) 2024–2026 Danil Nikolaev
+All rights reserved except as expressly granted under this license.
+
+1. Scope
+
+This license applies to the SheltNet source code, documentation, and builds
+that Danil Nikolaev makes available under these terms (the "Software").
+Third-party components remain subject to their own license terms.
+
+2. Personal Use
+
+Subject to these terms, Danil Nikolaev grants you a non-exclusive,
+worldwide, royalty-free license to download, copy, study, build, run,
+and modify the Software for personal, noncommercial purposes.
+
+You may run an instance of the Software, including a version you have
+modified, for yourself, your family, and friends you personally know.
+Access must be limited to that private circle and provided free of charge.
+You may use your own equipment or pay a hosting provider to host the instance.
+
+You must retain this license and the applicable copyright notices in
+your copies of the Software.
+
+3. Restrictions
+
+Without separate written permission from Danil Nikolaev, you may not:
+
+(a) use the Software for commercial purposes, including as part of a
+    business activity, a paid product or service, or an organization's
+    internal operations;
+
+(b) charge for access to an instance of the Software or receive payment
+    or other compensation in exchange for providing access;
+
+(c) make an instance of the Software available to the general public,
+    even free of charge;
+
+(d) redistribute the Software or any part of it in source or binary form,
+    whether modified or unmodified, including as a container image,
+    except as permitted under Section 4.
+
+This license grants no right to use the SheltNet name or logo to brand
+your own product or service.
+
+4. Platform Rights and Applicable Law
+
+Nothing in this license limits rights granted directly under the applicable
+terms of a repository hosting platform. For example, users may view and fork
+the public repository within GitHub to the extent permitted by GitHub's
+terms. These platform rights do not create any additional permission under
+this license to redistribute the Software elsewhere, offer a public
+instance, or use the Software commercially.
+
+Nothing in this license limits rights that cannot be restricted under
+applicable law.
+
+5. Future Versions
+
+Danil Nikolaev may release future versions of the Software under different
+terms and may offer the Software under separate licenses.
+
+A change to the terms for a future release does not change the terms under
+which you previously received an earlier version of the Software.
+
+6. Termination
+
+The permissions granted to you under this license terminate automatically
+if you violate its terms. After termination, you must stop using the
+Software and remove copies you control, except to the extent that you
+have an independent right or a legal obligation to retain them.
+
+7. Disclaimer of Warranty and Limitation of Liability
+
+To the extent permitted by applicable law, the Software is provided
+"AS IS" without warranty of any kind, express or implied, including
+warranties of merchantability, fitness for a particular purpose, and
+noninfringement.
+
+To the extent permitted by applicable law, Danil Nikolaev is not liable
+for any claim, damages, or other liability arising from the Software,
+its use, or an inability to use it.
