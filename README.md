@@ -15,7 +15,17 @@ TypeScript, Node.js, Telegram Bot API, WebSocket, Docker.
 
 ## Getting Started
 
-Configure the environment variables in a `.env` file, including `BOT_TOKEN`, `API_KEY`, `API_URL`, `SUB_URL`, `WS_URL`, `APPS_URL`, and `ADMIN_IDS`.
+Requires Node.js 22+ and npm.
+
+Copy the example configuration:
+
+```bash
+cp .env.example .env
+```
+
+Configure service endpoints, credentials, and bot settings in `.env`.
+
+Install dependencies, build, and start:
 
 ```bash
 npm ci
@@ -27,7 +37,7 @@ npm start
 
 ```bash
 docker build -t shelt-user-tg-bot .
-docker run --env-file .env shelt-user-tg-bot
+docker run --env-file .env -e IS_DOCKER=true shelt-user-tg-bot
 ```
 
 ## License
