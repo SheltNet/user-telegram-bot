@@ -11,7 +11,7 @@ export class Api {
         try {
             const userResponse =
                 await axios.get<ApiResponse<UserDto>>(`${Environment.API_URL}/users/tgId/${fromId}`,
-                    {headers: {"X-API-KEY": Environment.API_KEY}});
+                    {headers: {"Authorization": `Bearer ${Environment.API_KEY}`}});
             console.log(userResponse);
             return Promise.resolve(userResponse.data.response);
         } catch (e) {
@@ -26,7 +26,7 @@ export class Api {
         try {
             const userResponse =
                 await axios.get<ApiResponse<UserDto>>(`${Environment.API_URL}/users/${userId}`,
-                    {headers: {"X-API-KEY": Environment.API_KEY}});
+                    {headers: {"Authorization": `Bearer ${Environment.API_KEY}`}});
             console.log(userResponse);
             return Promise.resolve(userResponse.data.response);
         } catch (e) {
@@ -42,7 +42,7 @@ export class Api {
             const registerResponse =
                 await axios.post<ApiResponse<UserRegisteredResponse>>(`${Environment.API_URL}/users/register`,
                     {"inviteToken": token, "tgId": fromId},
-                    {headers: {"X-API-KEY": Environment.API_KEY}});
+                    {headers: {"Authorization": `Bearer ${Environment.API_KEY}`}});
             console.log(registerResponse);
             return Promise.resolve(registerResponse.data.response);
         } catch (e) {
@@ -64,7 +64,7 @@ export class Api {
             const updateUserResponse =
                 await axios.patch(`${Environment.API_URL}/users/${userId}`,
                     settings,
-                    {headers: {"X-API-KEY": Environment.API_KEY}});
+                    {headers: {"Authorization": `Bearer ${Environment.API_KEY}`}});
             console.log(updateUserResponse);
             return Promise.resolve(updateUserResponse.data.response);
         } catch (e) {
@@ -83,7 +83,7 @@ export class Api {
             const updateUserExpiredAtResponse =
                 await axios.post(`${Environment.API_URL}/users/${userId}/expiredAt`,
                     {expiredAt: expiredAt},
-                    {headers: {"X-API-KEY": Environment.API_KEY}});
+                    {headers: {"Authorization": `Bearer ${Environment.API_KEY}`}});
             console.log(updateUserExpiredAtResponse);
             return Promise.resolve(updateUserExpiredAtResponse.data.response);
         } catch (e) {
