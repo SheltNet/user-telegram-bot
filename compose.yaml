@@ -1,0 +1,10 @@
+services:
+  user-telegram-bot:
+    image: ${IMAGE:-gitea.mlgt.ru/sheltnet/user-tg-bot:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      IS_DOCKER: "true"
+    restart: unless-stopped
