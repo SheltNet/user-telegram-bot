@@ -1,0 +1,17 @@
+.git
+.github
+.gitea
+.idea
+.vscode
+
+node_modules
+dist
+coverage
+
+.env
+.env.*
+data/
+config/
+
+*.log
+*.tsbuildinfo
